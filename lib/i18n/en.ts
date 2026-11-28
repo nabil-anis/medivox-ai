@@ -430,8 +430,6 @@ export const en = {
   "status.resolving": "Finding ingredients",
   "status.comparing": "Comparing labels",
 
-  "setup.title": "Setup needed: the AI is not configured.",
-  "setup.body": "Add GEMINI_API_KEY and GEMINI_MODEL to the environment (see .env.example), then restart. Voice measurements, history and demo mode still work without a key.",
 
   "err.missing_key": "The AI service is not set up yet. Add GEMINI_API_KEY and GEMINI_MODEL (see .env.example), then restart the app.",
   "err.bad_key": "The Gemini API key was rejected. Check that GEMINI_API_KEY is correct and active.",

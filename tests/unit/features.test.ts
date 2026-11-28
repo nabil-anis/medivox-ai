@@ -191,3 +191,24 @@ describe("demo sample voice", () => {
     expect(a.features!.jitterLocalPct).toBeLessThan(1.5);
   });
 });
+
+describe("Gemini configuration", () => {
+  it("needs only the API key; the model defaults when GEMINI_MODEL is not set", async () => {
+    const { getGeminiConfig, DEFAULT_GEMINI_MODEL } = await import("@/lib/config");
+    const saved = { key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL };
+    try {
+      delete process.env.GEMINI_API_KEY;
+      delete process.env.GEMINI_MODEL;
+      expect(getGeminiConfig()).toBeNull();
+      process.env.GEMINI_API_KEY = "k";
+      expect(getGeminiConfig()?.model).toBe(DEFAULT_GEMINI_MODEL);
+      process.env.GEMINI_MODEL = "gemini-3.5-flash-lite";
+      expect(getGeminiConfig()?.model).toBe("gemini-3.5-flash-lite");
+    } finally {
+      if (saved.key === undefined) delete process.env.GEMINI_API_KEY;
+      else process.env.GEMINI_API_KEY = saved.key;
+      if (saved.model === undefined) delete process.env.GEMINI_MODEL;
+      else process.env.GEMINI_MODEL = saved.model;
+    }
+  });
+});

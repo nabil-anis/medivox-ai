@@ -17,7 +17,7 @@ MediVox AI is a standard Next.js 16 app: pages and `/api/*` routes run as Vercel
    | Name | Value | Notes |
    |---|---|---|
    | `GEMINI_API_KEY` | your key | Server-only. Never prefix with `NEXT_PUBLIC_`. |
-   | `GEMINI_MODEL` | `gemini-3.8-flash` | or `gemini-3.5-flash-lite` (cheaper) |
+   | `GEMINI_MODEL` | `gemini-3.8-flash` | optional (this is the default); or `gemini-3.5-flash-lite` (cheaper) |
    | `GEMINI_TTS_MODEL` | a Gemini text-to-speech model name | optional: spoken replies for Noor in Urdu/Arabic |
    | `GEMINI_TTS_VOICE` | e.g. `Kore` | optional |
    | `UPSTASH_REDIS_REST_URL` | from Upstash | optional |
@@ -28,7 +28,7 @@ MediVox AI is a standard Next.js 16 app: pages and `/api/*` routes run as Vercel
 
 ## 3. After the first deploy
 
-- Open `https://YOUR-APP.vercel.app/api/health`: it should return `{"configured":true}`.
+- Open `https://YOUR-APP.vercel.app/api/health`: it should return `{"configured":true}`. Environment variables only apply to deployments made after they were added, so redeploy after changing them.
 - Run one medicine check (for example Panadol + Warfarin) and one voice screening with a real microphone.
 - Check the headers: `curl -sI https://YOUR-APP.vercel.app/ | grep -iE "content-security|strict-transport"`.
 - Install the PWA on a phone (Chrome: menu → Install app; Safari: Share → Add to Home Screen), open it once online, then try it in airplane mode.

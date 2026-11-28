@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { addVoiceSession, deleteVoiceSession } from "@/lib/store/ops";
 import { update, useActiveProfile, useData } from "@/lib/store/store";
-import { SetupBanner } from "../ui/SetupBanner";
 import { useToast } from "../ui/Toast";
 import { MicIcon, TrashIcon } from "../ui/icons";
 import { TrendPanel } from "./TrendPanel";
@@ -26,7 +25,6 @@ export function VoicePage() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[760px] space-y-6 px-4 py-6 sm:px-6">
-        <SetupBanner />
         <h1 className="sr-only">{t("voice.title")}</h1>
         {flow ? (
           <VoiceCheck

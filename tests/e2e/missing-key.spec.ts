@@ -2,9 +2,8 @@ import { expect, test } from "./fixtures";
 
 const NO_KEY = "http://127.0.0.1:3101";
 
-test("setup message instead of crashing when the API key is missing", async ({ page }) => {
+test("clear message instead of crashing when the API key is missing", async ({ page }) => {
   await page.goto(`${NO_KEY}/?notour`);
-  await expect(page.getByTestId("setup-banner")).toContainText("Setup needed");
   await page.getByLabel("Message MediVox AI").fill("Hello");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("chat-error")).toContainText("The AI service is not set up yet");

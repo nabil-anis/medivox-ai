@@ -13,7 +13,6 @@ import type { Conversation, Profile, StoredMessage } from "@/lib/store/schema";
 import { update, useActiveProfile } from "@/lib/store/store";
 import dynamic from "next/dynamic";
 import { LogoMark } from "../ui/Logo";
-import { SetupBanner } from "../ui/SetupBanner";
 import { ResultSkeleton } from "../ui/Skeleton";
 import { Thinking } from "../ui/Thinking";
 
@@ -213,7 +212,6 @@ export function Chat({ conversationId, initialTool }: { conversationId?: string 
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto" data-testid="conversation">
         <div className="mx-auto flex w-full max-w-[760px] flex-col px-4 pb-6 pt-6 sm:px-6 sm:pt-10">
-          <SetupBanner />
           {empty ? (
             <EmptyState onVoice={() => setTool("voice")} onMedicines={() => setTool("medicines")} onHowItWorks={() => router.push("/how-it-works")} />
           ) : (

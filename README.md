@@ -27,13 +27,13 @@ npm install
 ```bash
 cp .env.example .env.local
 ```
-Add `GEMINI_API_KEY` (and keep `GEMINI_MODEL=gemini-3.8-flash`, or use `gemini-3.5-flash-lite`). Optionally set `GEMINI_TTS_MODEL` to a Gemini text-to-speech model so Noor can speak Urdu and Arabic on devices without those voices. Then:
+Add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`; `gemini-3.5-flash-lite` is cheaper). Optionally set `GEMINI_TTS_MODEL` to a Gemini text-to-speech model so Noor can speak Urdu and Arabic on devices without those voices. Then:
 ```bash
 npm run dev
 ```
 Open http://localhost:3000 in Chrome or Edge. The microphone needs `localhost` or HTTPS.
 
-Without a key the app still runs: voice measurements, history, profiles, trends, demo mode and the 3D explainer work; AI features show a clear setup message.
+Without a key the app still runs: voice measurements, history, profiles, trends, demo mode and the 3D explainer work; AI features show a clear "not set up yet" message when used.
 
 Deploying to Vercel: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

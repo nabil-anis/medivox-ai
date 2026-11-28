@@ -435,8 +435,6 @@ export const ur: Record<MessageKey, string> = {
   "status.resolving": "اجزاء کی تلاش",
   "status.comparing": "لیبلز کا موازنہ",
 
-  "setup.title": "سیٹ اپ ضروری ہے: AI ترتیب نہیں دیا گیا۔",
-  "setup.body": "ماحول میں GEMINI_API_KEY اور GEMINI_MODEL شامل کریں (.env.example دیکھیں)، پھر دوبارہ شروع کریں۔ آواز کی پیمائش، تاریخ اور ڈیمو موڈ کی کے بغیر بھی کام کرتے ہیں۔",
 
   "err.missing_key": "AI سروس ابھی ترتیب نہیں دی گئی۔ GEMINI_API_KEY اور GEMINI_MODEL شامل کریں (.env.example دیکھیں)، پھر ایپ دوبارہ شروع کریں۔",
   "err.bad_key": "جیمنائی API کی مسترد ہو گئی۔ چیک کریں کہ GEMINI_API_KEY درست اور فعال ہے۔",

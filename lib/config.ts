@@ -8,10 +8,13 @@ export interface GeminiConfig {
   baseUrl?: string;
 }
 
+/** Used when GEMINI_MODEL is not set; set GEMINI_MODEL to choose another model (e.g. gemini-3.5-flash-lite). */
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+
 export function getGeminiConfig(): GeminiConfig | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_MODEL?.trim();
-  if (!apiKey || !model) return null;
+  if (!apiKey) return null;
+  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
   const baseUrl = process.env.GEMINI_BASE_URL?.trim() || undefined;
   return { apiKey, model, baseUrl };
 }

@@ -10,7 +10,6 @@ test("home shows greeting, profile, three cards and the footer", async ({ page, 
   await page.getByRole("main").getByRole("button", { name: /^Check medicines/ }).click();
   await expect(page.getByTestId("medicine-checker")).toBeVisible();
   await expect(page.getByTestId("footer")).toHaveText("Educational tool, not medical advice.");
-  await expect(page.getByTestId("setup-banner")).toHaveCount(0);
   expect(unexpected(consoleErrors)).toEqual([]);
 });
 

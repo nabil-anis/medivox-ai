@@ -15,7 +15,6 @@ import { update, useActiveProfile, useData } from "@/lib/store/store";
 import { MedicineResultCard, SeverityBadge } from "../medicines/MedicineResultCard";
 import { ErrorNote } from "../ui/ErrorNote";
 import { LogoMark } from "../ui/Logo";
-import { SetupBanner } from "../ui/SetupBanner";
 import { ResultSkeleton } from "../ui/Skeleton";
 import { useToast } from "../ui/Toast";
 import { AlertIcon, CheckIcon, MicIcon, PlusIcon, SendIcon, StopIcon } from "../ui/icons";
@@ -280,7 +279,6 @@ export function AgentPage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto" data-testid="agent">
         <div className="mx-auto w-full max-w-[760px] px-4 pb-6 pt-6 sm:px-6">
-          <SetupBanner />
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">{t("agent.title")}</h1>

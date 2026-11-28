@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { addCheck, deleteCheck } from "@/lib/store/ops";
 import { update, useActiveProfile } from "@/lib/store/store";
-import { SetupBanner } from "../ui/SetupBanner";
 import { useToast } from "../ui/Toast";
 import { PillIcon, TrashIcon } from "../ui/icons";
 import { MedicineChecker } from "./MedicineChecker";
@@ -23,7 +22,6 @@ export function MedicinesPage() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[760px] space-y-6 px-4 py-6 sm:px-6">
-        <SetupBanner />
         <h1 className="sr-only">{t("med.title")}</h1>
         {flow ? (
           <MedicineChecker
