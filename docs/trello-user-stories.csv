@@ -1,0 +1,20 @@
+Card Name,Card Description,Labels,List Name,Points
+"US-01: As a patient, I want to type my medicines as chips, so that I can check them quickly.",Acceptance criteria: 2–6 names; duplicates and bad characters rejected; Enter adds a chip,Medicines,Done,3
+"US-02: As an older user, I want to photograph my medicine packets, so that I don't have to type brand names.",Acceptance criteria: JPEG/PNG/WebP; resized on device; names appear as chips; photo not stored,Medicines,Done,5
+"US-03: As a user, I want to confirm or edit the ingredients, so that a wrong guess is never checked.",Acceptance criteria: Unknowns flagged; check disabled until every medicine has an ingredient,Medicines,Done,3
+"US-04: As a user, I want each pair rated Mild, Moderate or Severe with a plain reason and the label quote, so that I understand why.",Acceptance criteria: Severity shown with icon and words; quote verified; source link,Medicines,Done,8
+"US-05: As a user, I want food, drink and supplement notes, so that I know what to ask about.",Acceptance criteria: Only notes with a verified label quote are shown,Medicines,Done,3
+"US-06: As a user, I want a pharmacist card I can send on WhatsApp, so that I can ask the right questions.","Acceptance criteria: Image with medicines, highest risk, 3–5 questions; Share or download",Sharing,Done,5
+"US-07: As a user, I want to record a 10-second ""aaah"" and get a simple explanation, so that I can track my voice.",Acceptance criteria: Consent; waveform; quality checks; numbers only sent; result card,Voice,Done,8
+"US-08: As a privacy-conscious user, I want my audio never to leave my phone.",Acceptance criteria: API rejects any audio field; analysis in a worker,Privacy,Done,2
+"US-09: As a regular user, I want my voice trends and a gentle note if something keeps drifting, so that I know when to see a doctor.",Acceptance criteria: ≥ 3 sessions; drift over ≥ 14 days; never a diagnosis; can be turned off,Voice,Done,5
+"US-10: As an Urdu speaker, I want the whole app in Urdu, right to left.",Acceptance criteria: Toggle; RTL layout; Nastaliq font; AI answers in Urdu,Language,Done,8
+"US-11: As a user with low vision, I want results read aloud in my language.",Acceptance criteria: Listen button; speed setting; message if no Urdu voice,Accessibility,Done,3
+"US-12: As a carer, I want separate profiles for my family.","Acceptance criteria: Add, edit, switch, export, delete with undo; data kept apart",Profiles,Done,5
+"US-13: As a user, I want to export, import, encrypt or delete my data.",Acceptance criteria: JSON export/import; passphrase lock; delete all,Privacy,Done,5
+"US-14: As a user, I want a PDF report to take to my doctor.","Acceptance criteria: Printable report per profile, English or Urdu",Sharing,Done,2
+"US-15: As a user in a weak-signal area, I want the app to work offline.",Acceptance criteria: PWA install; app shell cached; checks queued and run later,Offline,Done,8
+"US-16: As a presenter, I want demo mode and a guided tour.","Acceptance criteria: Sample profile clearly marked; tour on first visit, replayable",Demo,Done,3
+"US-17: As a student, I want a 3D explanation of how it works.","Acceptance criteria: Overview, voice and medicine pipelines; tap a stage; light version on phones",Education,Done,8
+"US-18: As anyone in danger, I want emergency advice first if I describe an emergency.",Acceptance criteria: English and Urdu triggers; Rescue 1122 shown first,Safety,Done,2
+"US-19: As the team, we want strict security and CI.","Acceptance criteria: CSP nonce, HSTS, rate limits, zod; CI runs lint, tests, build, e2e",Security,Done,5
