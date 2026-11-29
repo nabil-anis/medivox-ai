@@ -147,7 +147,7 @@ export function Tour() {
               type="button"
               autoFocus
               onClick={() => (last ? finish() : setStep((n) => Math.min(n + 1, STEPS.length - 1)))}
-              className="min-h-11 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
+              className="btn-primary min-h-11 rounded-xl px-4 text-sm font-medium"
               data-testid="tour-next"
             >
               {last ? t("tour.finish") : t("common.next")}

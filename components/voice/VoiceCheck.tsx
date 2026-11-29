@@ -159,11 +159,11 @@ export function VoiceCheck({ onComplete, onCancel }: { onComplete: (sessionId: s
     onCancel();
   }
 
-  const primaryBtn = "flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-on-accent hover:bg-accent-hover";
+  const primaryBtn = "btn-primary flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium";
   const secondaryBtn = "flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm hover:border-accent";
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6" aria-labelledby="voice-heading" data-testid="voice-check">
+    <section className="glass rounded-3xl p-5 sm:p-6" aria-labelledby="voice-heading" data-testid="voice-check">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent-ink">

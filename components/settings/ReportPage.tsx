@@ -18,7 +18,7 @@ export function ReportPage() {
     <div className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
       <article className="mx-auto w-full max-w-[800px] px-4 py-6 sm:px-6 print:max-w-none print:p-0" data-testid="report">
         <div className="no-print mb-4 flex justify-end">
-          <button type="button" onClick={() => window.print()} className="flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-on-accent hover:bg-accent-hover">
+          <button type="button" onClick={() => window.print()} className="btn-primary flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium">
             <FileIcon size={16} /> {t("report.print")}
           </button>
         </div>

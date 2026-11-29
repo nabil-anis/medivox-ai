@@ -22,11 +22,11 @@ const H = 1350;
 const PAD = 80;
 
 const RISK_COLOURS: Record<CardContent["riskLevel"], { bg: string; fg: string; icon: string }> = {
-  severe: { bg: "#F6DDD6", fg: "#8E2F1D", icon: "!!" },
+  severe: { bg: "#F8DCE2", fg: "#9A1F37", icon: "!!" },
   moderate: { bg: "#F5E6C8", fg: "#6E4708", icon: "!" },
   mild: { bg: "#DDEADD", fg: "#2F5733", icon: "i" },
-  unknown: { bg: "#ECE9E1", fg: "#4A4842", icon: "?" },
-  none: { bg: "#ECE9E1", fg: "#4A4842", icon: "–" },
+  unknown: { bg: "#E7E5EF", fg: "#3C4260", icon: "?" },
+  none: { bg: "#E7E5EF", fg: "#3C4260", icon: "–" },
 };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -60,9 +60,9 @@ export async function drawShareCard(c: CardContent): Promise<Blob> {
   const x0 = urdu ? W - PAD : PAD;
   const maxW = W - PAD * 2;
 
-  ctx.fillStyle = "#FAF9F5";
+  ctx.fillStyle = "#F3F0EA";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#D97757";
+  ctx.fillStyle = "#2F44D0";
   ctx.fillRect(0, 0, W, 18);
 
   let y = 120;
@@ -75,10 +75,10 @@ export async function drawShareCard(c: CardContent): Promise<Blob> {
     }
   };
 
-  text(c.title, 60, serif, "#1F1E1D", "600");
+  text(c.title, 60, serif, "#0E1222", "600");
   if (c.headline) {
     y += 6;
-    text(c.headline, 32, sans, "#3A3935");
+    text(c.headline, 32, sans, "#2A2F4A");
   }
   y += 24;
 
@@ -96,37 +96,37 @@ export async function drawShareCard(c: CardContent): Promise<Blob> {
   ctx.fillText(badgeText, urdu ? W - PAD - 28 : PAD + 28, y + (urdu ? 6 : -2));
   y += bh + 30;
 
-  text(c.medicinesLabel, 30, sans, "#6B6963", "600");
+  text(c.medicinesLabel, 30, sans, "#545A72", "600");
   ctx.font = `400 34px Inter, system-ui, sans-serif`;
   for (const m of c.medicines) {
-    ctx.fillStyle = "#1F1E1D";
+    ctx.fillStyle = "#0E1222";
     const bullet = urdu ? `${m} •` : `• ${m}`;
     ctx.fillText(bullet, x0, y);
     y += 50;
   }
   y += 24;
 
-  text(c.questionsLabel, 30, sans, "#6B6963", "600");
+  text(c.questionsLabel, 30, sans, "#545A72", "600");
   c.questions.forEach((q, i) => {
     // In Urdu, a right-to-left mark keeps the number on the right even when the question starts with a Latin drug name.
-    text(urdu ? `${i + 1}.\u200F ${q}` : `${i + 1}. ${q}`, 32, sans, "#1F1E1D");
+    text(urdu ? `${i + 1}.\u200F ${q}` : `${i + 1}. ${q}`, 32, sans, "#0E1222");
     y += 6;
   });
 
   // Footer
   ctx.font = `400 24px ${sans}`;
-  ctx.fillStyle = "#6B6963";
+  ctx.fillStyle = "#545A72";
   const footLines = wrap(ctx, c.disclaimer, maxW);
   let fy = H - 70 - (footLines.length - 1) * 24 * lh;
-  ctx.fillStyle = "#E3E0D6";
+  ctx.fillStyle = "#E0DCF0";
   ctx.fillRect(PAD, fy - 60, maxW, 2);
-  ctx.fillStyle = "#6B6963";
+  ctx.fillStyle = "#545A72";
   for (const line of footLines) {
     ctx.fillText(line, x0, fy);
     fy += 24 * lh;
   }
   ctx.font = `600 24px ${sans}`;
-  ctx.fillStyle = "#A9492B";
+  ctx.fillStyle = "#2A3BC0";
   ctx.fillText(c.footer, x0, H - 30);
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png"));

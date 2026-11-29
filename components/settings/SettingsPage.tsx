@@ -16,7 +16,7 @@ import { DownloadIcon, FileIcon, LockIcon, SparkIcon, TrashIcon, UploadIcon, Vol
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+    <section className="glass rounded-3xl p-5">
       <h2 className="mb-3 font-serif text-lg font-semibold">{title}</h2>
       <div className="space-y-3">{children}</div>
     </section>
@@ -73,7 +73,7 @@ export function SettingsPage() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[760px] space-y-5 px-4 py-6 sm:px-6">
-        <h1 className="font-serif text-3xl font-medium tracking-tight">{t("settings.title")}</h1>
+        <h1 className="font-serif text-3xl font-bold tracking-tight">{t("settings.title")}</h1>
 
         <Section title={t("settings.language")}>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("settings.language")}>
@@ -199,7 +199,7 @@ export function SettingsPage() {
                 {t("settings.passphraseRepeat")}
               </label>
               <input id="pass2" type="password" autoComplete="new-password" placeholder={t("settings.passphraseRepeat")} value={pass2} onChange={(e) => setPass2(e.target.value)} className="min-h-11 rounded-xl border border-border bg-bg px-3 outline-none focus:border-accent" />
-              <button type="submit" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover">
+              <button type="submit" className="btn-primary flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium">
                 <LockIcon size={16} /> {t("settings.encryptOn")}
               </button>
               {passError && (

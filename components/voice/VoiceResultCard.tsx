@@ -40,7 +40,7 @@ export function VoiceResultCard({ session, defaultOpen = false }: { session: Voi
     : "";
 
   return (
-    <article className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6" aria-label={t("voice.resultTitle")} data-testid="voice-result">
+    <article className="glass rounded-3xl p-5 sm:p-6" aria-label={t("voice.resultTitle")} data-testid="voice-result">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-serif text-lg font-semibold">
           <MicIcon className="text-accent-ink" /> {t("voice.resultTitle")}

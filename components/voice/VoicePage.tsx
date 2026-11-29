@@ -38,7 +38,7 @@ export function VoicePage() {
           <button
             type="button"
             onClick={() => setFlow(true)}
-            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 font-medium text-on-accent shadow-soft hover:bg-accent-hover"
+            className="btn-primary flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 font-medium shadow-soft"
           >
             <MicIcon /> {t("voice.start")}
           </button>

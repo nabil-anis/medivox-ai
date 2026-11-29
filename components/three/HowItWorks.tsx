@@ -101,10 +101,10 @@ export function HowItWorks() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-6">
-        <h1 className="font-serif text-3xl font-medium tracking-tight">{t("how.title")}</h1>
+        <h1 className="font-serif text-3xl font-bold tracking-tight">{t("how.title")}</h1>
         <p className="mt-1 text-muted">{t("how.intro")}</p>
 
-        <div role="tablist" aria-label={t("how.tabs")} className="mt-5 inline-flex max-w-full overflow-x-auto rounded-xl border border-border bg-card p-1">
+        <div role="tablist" aria-label={t("how.tabs")} className="glass mt-5 inline-flex max-w-full overflow-x-auto rounded-2xl p-1">
           {tabs.map(([id, label]) => (
             <button
               key={id}
@@ -113,16 +113,16 @@ export function HowItWorks() {
               aria-selected={pipeline === id}
               aria-controls="pipeline-panel"
               onClick={() => switchPipeline(id)}
-              className={`relative min-h-11 whitespace-nowrap rounded-lg px-4 text-sm ${pipeline === id ? "font-medium text-on-accent" : "text-muted hover:text-text"}`}
+              className={`relative min-h-11 whitespace-nowrap rounded-xl px-4 text-sm ${pipeline === id ? "font-medium text-on-accent" : "text-muted hover:text-text"}`}
             >
-              {pipeline === id && <motion.span layoutId="how-tab" className="absolute inset-0 rounded-lg bg-accent" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+              {pipeline === id && <motion.span layoutId="how-tab" className="btn-primary absolute inset-0 rounded-xl" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
               <span className="relative">{label}</span>
             </button>
           ))}
         </div>
 
         <section id="pipeline-panel" role="tabpanel" aria-labelledby={`tab-${pipeline}`} className="mt-4">
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-soft" ref={canvasBox}>
+          <div className="glass relative overflow-hidden rounded-[32px]" ref={canvasBox}>
             {show3d ? (
               <div className="relative h-[48vh] min-h-[300px] w-full" data-testid="three-canvas">
                 <HowItWorksCanvas
@@ -149,7 +149,7 @@ export function HowItWorks() {
                       className="absolute left-0 top-0 whitespace-nowrap text-center text-xs leading-tight opacity-0"
                     >
                       {l.tone === "badge" ? (
-                        <span className="rounded-full bg-accent px-2.5 py-0.5 font-medium text-on-accent">{l.text}</span>
+                        <span className="btn-primary rounded-full px-2.5 py-0.5 font-medium">{l.text}</span>
                       ) : (
                         <>
                           <span className="block font-semibold">{l.text}</span>
@@ -170,7 +170,7 @@ export function HowItWorks() {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="absolute end-3 top-3 max-w-[300px] rounded-xl border border-border bg-card p-3 text-sm shadow-soft"
+                  className="glass absolute end-3 top-3 max-w-[300px] rounded-xl p-3 text-sm"
                   role="dialog"
                   aria-label={info.name[lang]}
                   data-testid="object-info"
@@ -187,7 +187,7 @@ export function HowItWorks() {
             </AnimatePresence>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-border bg-card px-5 py-4" aria-live="polite" data-testid="step-caption">
+          <div className="glass mt-4 rounded-3xl px-5 py-4" aria-live="polite" data-testid="step-caption">
             <p className="text-xs font-medium uppercase tracking-wide text-accent-ink">{t("how.stepOf", { n: step + 1, total: steps.length })}</p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={`${pipeline}-${step}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
@@ -199,7 +199,7 @@ export function HowItWorks() {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card hover:border-accent disabled:opacity-40" aria-label={t("how.prev")}>
+            <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl glass border-0 hover:border-accent disabled:opacity-40" aria-label={t("how.prev")}>
               <PrevIcon className="rtl:rotate-180" />
             </button>
             <button
@@ -208,13 +208,13 @@ export function HowItWorks() {
                 if (!playing && step === steps.length - 1) setStep(0);
                 setPlaying(!playing);
               }}
-              className="flex min-h-11 items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
+              className="btn-primary flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-medium"
               aria-label={playing ? t("how.pause") : t("how.play")}
             >
               {playing ? <PauseIcon size={17} /> : <PlayIcon size={17} className="rtl:rotate-180" />}
               {playing ? t("how.pause") : t("how.play")}
             </button>
-            <button type="button" onClick={() => go(step + 1)} disabled={step === steps.length - 1} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card hover:border-accent disabled:opacity-40" aria-label={t("how.next")}>
+            <button type="button" onClick={() => go(step + 1)} disabled={step === steps.length - 1} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl glass border-0 hover:border-accent disabled:opacity-40" aria-label={t("how.next")}>
               <NextIcon className="rtl:rotate-180" />
             </button>
             <div className="mx-1 flex items-center" role="group" aria-label={t("how.steps")}>
@@ -232,7 +232,7 @@ export function HowItWorks() {
               ))}
             </div>
             {show3d && (
-              <button type="button" onClick={() => setResetToken((x) => x + 1)} className="ms-auto flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm hover:border-accent">
+              <button type="button" onClick={() => setResetToken((x) => x + 1)} className="ms-auto flex min-h-11 items-center gap-1.5 rounded-xl glass border-0 px-3 text-sm hover:border-accent">
                 <ResetIcon size={16} /> {t("how.reset")}
               </button>
             )}
@@ -255,7 +255,7 @@ export function HowItWorks() {
           </div>
 
           {pipeline === "voice" && (
-            <div className="mt-5 rounded-2xl border border-border bg-card p-5">
+            <div className="mt-5 rounded-2xl glass border-0 p-5">
               <h3 className="font-serif text-lg font-semibold">{t("how.wobbleTitle")}</h3>
               <p className="mt-1 text-sm text-muted">{t("how.wobbleBody")}</p>
               <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -299,7 +299,7 @@ function FallbackList({ steps, current, onPick, reason, onLoad3d }: { steps: Ste
       {reason === "no-webgl" && <p className="mb-3 text-sm text-muted">{t("how.noWebgl")}</p>}
       {reason === "lite" && (
         <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted">
-          <button type="button" onClick={onLoad3d} className="min-h-12 rounded-xl bg-accent px-5 font-medium text-on-accent hover:bg-accent-hover" data-testid="load-3d">
+          <button type="button" onClick={onLoad3d} className="btn-primary min-h-12 rounded-xl px-5 font-medium" data-testid="load-3d">
             {t("how.load3d")}
           </button>
           <span>{t("how.lite")}</span>

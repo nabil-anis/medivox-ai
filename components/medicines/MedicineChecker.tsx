@@ -159,7 +159,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
   const btn = "flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm";
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6" aria-labelledby="med-heading" data-testid="medicine-checker">
+    <section className="glass rounded-3xl p-5 sm:p-6" aria-labelledby="med-heading" data-testid="medicine-checker">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent-ink">
@@ -259,7 +259,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
                 type="button"
                 onClick={() => void resolve()}
                 disabled={names.length + (draft.trim() ? 1 : 0) < LIMITS.minMedicines}
-                className={`${btn} w-full bg-accent font-medium text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto`}
+                className={`btn-primary ${btn} w-full font-medium disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto`}
                 data-testid="find-ingredients"
               >
                 {t("med.findIngredients")}
@@ -298,7 +298,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
                   type="button"
                   onClick={() => void check()}
                   disabled={!ready}
-                  className={`${btn} bg-accent font-medium text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40`}
+                  className={`btn-primary ${btn} font-medium disabled:cursor-not-allowed disabled:opacity-40`}
                   data-testid="confirm-ingredients"
                 >
                   <CheckIcon size={16} /> {phase.offline ? t("med.queue") : t("med.confirm")}

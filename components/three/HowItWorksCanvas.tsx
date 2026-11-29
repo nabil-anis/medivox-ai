@@ -1,6 +1,6 @@
 "use client";
 
-import { Line, OrbitControls } from "@react-three/drei";
+import { AdaptiveDpr, ContactShadows, Environment, Lightformer, Line, OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Vector3, type Group, type Mesh, type MeshStandardMaterial } from "three";
@@ -8,11 +8,11 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { STEPS, type LabelSpec, type Pipeline } from "./steps";
 import { wobbleParams } from "./wobbleSound";
 
-const ACCENT = "#D97757";
-const SOFT = "#E8C4B4";
-const INK = "#8A8579";
-const PAPER = "#F7F4EC";
-const GREY = "#B9B4A8";
+const ACCENT = "#3B54E6";
+const SOFT = "#9FD9D4";
+const INK = "#5B6280";
+const PAPER = "#F6F4FF";
+const GREY = "#B6BBD0";
 
 export interface CanvasProps {
   pipeline: Pipeline;
@@ -56,6 +56,7 @@ function CameraRig({ pipeline, step, resetToken, reduced }: { pipeline: Pipeline
   const { camera } = useThree();
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const goal = useRef<{ pos: Vector3; target: Vector3 } | null>(null);
+  const vel = useRef({ pos: new Vector3(), target: new Vector3() });
   const steps = STEPS[pipeline];
 
   useEffect(() => {
@@ -71,11 +72,22 @@ function CameraRig({ pipeline, step, resetToken, reduced }: { pipeline: Pipeline
 
   useFrame((_, dt) => {
     if (!goal.current || !controls) return;
-    const k = 1 - Math.exp(-dt * 4);
-    camera.position.lerp(goal.current.pos, k);
-    controls.target.lerp(goal.current.target, k);
+    // Critically damped spring: starts gently, never overshoots, no jerk on retarget.
+    const h = Math.min(dt, 1 / 30);
+    const omega = 3.2;
+    const spring = (cur: Vector3, to: Vector3, v: Vector3) => {
+      const ax = to.clone().sub(cur).multiplyScalar(omega * omega).sub(v.clone().multiplyScalar(2 * omega));
+      v.addScaledVector(ax, h);
+      cur.addScaledVector(v, h);
+    };
+    spring(camera.position, goal.current.pos, vel.current.pos);
+    spring(controls.target, goal.current.target, vel.current.target);
     controls.update();
-    if (camera.position.distanceTo(goal.current.pos) < 0.02 && controls.target.distanceTo(goal.current.target) < 0.02) goal.current = null;
+    if (camera.position.distanceTo(goal.current.pos) < 0.02 && controls.target.distanceTo(goal.current.target) < 0.02) {
+      goal.current = null;
+      vel.current.pos.set(0, 0, 0);
+      vel.current.target.set(0, 0, 0);
+    }
   });
   return null;
 }
@@ -119,7 +131,7 @@ function Selectable({ id, active, onSelect, children }: { id: string; active: bo
 }
 
 function Mat({ color, ...rest }: { color: string; flatShading?: boolean }) {
-  return <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0} roughness={0.6} {...rest} />;
+  return <meshPhysicalMaterial color={color} emissive={color} emissiveIntensity={0} roughness={0.32} clearcoat={0.8} clearcoatRoughness={0.18} {...rest} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -261,7 +273,7 @@ function WaveToBars({ step, wobble, reduced, onSelect }: { step: number; wobble:
             <planeGeometry args={[3.6, 1.4]} />
             <meshStandardMaterial color={PAPER} />
           </mesh>
-          <Line points={points} color={highlight ? ACCENT : "#3D3A35"} lineWidth={highlight ? 3 : 2} />
+          <Line points={points} color={highlight ? ACCENT : "#2A2F4A"} lineWidth={highlight ? 3 : 2} />
         </group>
       </Selectable>
       <Selectable id="bars" active={step === 2} onSelect={onSelect} label="Frequency bars">
@@ -491,7 +503,7 @@ function MedicineScene({ step, reduced, onSelect }: SceneProps) {
   return (
     <group>
       <Pill id="pillA" position={[-3.4, -0.6, 0]} colors={[ACCENT, PAPER]} active={step === 0 || step === 1 || step === 4} onSelect={onSelect} />
-      <Pill id="pillB" position={[3.4, -0.6, 0]} colors={["#7A9CC6", PAPER]} active={step === 0 || step === 1 || step === 4} onSelect={onSelect} />
+      <Pill id="pillB" position={[3.4, -0.6, 0]} colors={["#F5B94A", PAPER]} active={step === 0 || step === 1 || step === 4} onSelect={onSelect} />
       <Database active={step === 2} reduced={reduced} onSelect={onSelect} />
       <Docs step={step} reduced={reduced} onSelect={onSelect} />
       <AiNode position={[0, 0.2, 0]} active={step === 3} reduced={reduced} onSelect={onSelect} busy={step === 3} />
@@ -599,22 +611,27 @@ function OverviewScene({ step, reduced, onSelect }: SceneProps) {
 
 export default function HowItWorksCanvas(props: CanvasProps) {
   const { pipeline, step, resetToken, reduced, dark, labels, labelEls, visible } = props;
+  const [dpr, setDpr] = useState(1.5);
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={dpr}
       camera={{ position: [0, 1.5, 9], fov: 45 }}
       frameloop={!visible ? "never" : reduced ? "demand" : "always"}
-      gl={{ antialias: true, powerPreference: "default" }}
+      gl={{ antialias: true, alpha: true, powerPreference: "default" }}
       onPointerMissed={() => (document.body.style.cursor = "")}
     >
-      <color attach="background" args={[dark ? "#2B2B29" : "#F5F3EC"]} />
-      <ambientLight intensity={dark ? 0.7 : 0.85} />
-      <directionalLight position={[4, 6, 5]} intensity={1.3} />
-      <directionalLight position={[-5, 2, -3]} intensity={0.35} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.9, 0]}>
-        <circleGeometry args={[12, 48]} />
-        <meshBasicMaterial color={dark ? "#30302E" : "#ECE8DD"} />
-      </mesh>
+      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.75)} />
+      <AdaptiveDpr pixelated={false} />
+      <ambientLight intensity={dark ? 0.35 : 0.45} />
+      <directionalLight position={[4, 6, 5]} intensity={dark ? 1.1 : 1.4} />
+      {/* Studio lighting generated in code: soft boxes reflected in the clear-coat (no image files). */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={dark ? 1.4 : 2.2} position={[0, 5, -6]} scale={[10, 3, 1]} color="#ffffff" />
+        <Lightformer form="rect" intensity={1.2} position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} color="#8fa0ff" />
+        <Lightformer form="rect" intensity={1} position={[6, 1, 2]} rotation-y={-Math.PI / 2} scale={[6, 2, 1]} color="#7fe0d6" />
+        <Lightformer form="ring" intensity={0.8} position={[0, 3, 6]} scale={3} color="#f5b94a" />
+      </Environment>
+      <ContactShadows position={[0, -1.9, 0]} opacity={dark ? 0.5 : 0.32} scale={18} blur={2.6} far={5} resolution={512} frames={reduced ? 1 : Infinity} color={dark ? "#000000" : "#1a2050"} />
       {pipeline === "voice" ? <VoiceScene {...props} /> : pipeline === "medicine" ? <MedicineScene {...props} /> : <OverviewScene {...props} />}
       <OrbitControls makeDefault enablePan={false} minDistance={3} maxDistance={16} maxPolarAngle={Math.PI / 1.9} />
       <CameraRig pipeline={pipeline} step={step} resetToken={resetToken} reduced={reduced} />

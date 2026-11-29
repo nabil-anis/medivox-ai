@@ -26,7 +26,7 @@ function LockScreen() {
   return (
     <main className="flex h-full items-center justify-center px-4">
       <form
-        className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-soft"
+        className="glass w-full max-w-sm rounded-3xl p-6"
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -58,7 +58,7 @@ function LockScreen() {
             {t("lock.wrong")}
           </p>
         )}
-        <button type="submit" disabled={busy || !pass} className="mt-4 min-h-11 w-full rounded-xl bg-accent font-medium text-on-accent hover:bg-accent-hover disabled:opacity-50">
+        <button type="submit" disabled={busy || !pass} className="btn-primary mt-4 min-h-11 w-full rounded-xl font-medium disabled:opacity-50">
           {t("lock.unlock")}
         </button>
         <button

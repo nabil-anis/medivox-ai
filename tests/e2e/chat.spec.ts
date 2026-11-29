@@ -2,7 +2,7 @@ import { expect, open, test, unexpected } from "./fixtures";
 
 test("home shows greeting, profile, three cards and the footer", async ({ page, consoleErrors }) => {
   await open(page, "/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Health clarity,");
   await expect(page.getByText("For Me")).toBeVisible();
   for (const name of ["Check medicines", "Screen your voice", "How it works"]) {
     await expect(page.getByRole("main").getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();

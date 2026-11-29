@@ -47,7 +47,7 @@ export function ChatInput({ streaming, onSend, onStop, onVoice, onMedicines }: P
         e.preventDefault();
         submit();
       }}
-      className="rounded-3xl border border-border bg-card p-2 shadow-soft focus-within:border-accent/60"
+      className="glass rounded-3xl p-2 focus-within:border-accent/60"
     >
       <label htmlFor="chat-input" className="sr-only">
         {t("chat.inputLabel")}
@@ -85,7 +85,7 @@ export function ChatInput({ streaming, onSend, onStop, onVoice, onMedicines }: P
             <StopIcon size={16} />
           </button>
         ) : (
-          <button type="submit" disabled={!canSend} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("chat.send")}>
+          <button type="submit" disabled={!canSend} className="btn-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("chat.send")}>
             <SendIcon size={17} />
           </button>
         )}

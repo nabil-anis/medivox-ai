@@ -374,10 +374,18 @@ flowchart TB
 
 ## 7. HCI and motion decisions
 
-- **Hierarchy**: one primary (terracotta) action per screen; results show a summary first and details behind "Show details".
+- **Hierarchy**: one primary (lapis gradient) action per screen; results show a summary first and details behind "Show details".
 - **Fitts's law**: ≥ 44 px targets (checked in e2e at 360 px); mobile bottom tab bar keeps primary actions in the thumb zone.
 - **Hick's law**: three home cards; medicines flow split into add → confirm → result.
 - **Recognition over recall**: usual medicines appear as one-tap chips; history lists per profile.
 - **Feedback**: skeleton loaders plus a small 3D status animation; toasts with undo for deletions.
-- **Accessibility**: AA contrast (`--accent-ink` #A9492B for terracotta text, 5.4:1); focus rings; screen-reader labels; severity shown with icon and words; `prefers-reduced-motion` respected (MotionConfig `reducedMotion="user"`, CSS, 3D camera jumps).
+- **Accessibility**: AA contrast (`--accent-ink` #2A3BC0 for lapis text on pearl, 7:1+); focus rings; screen-reader labels; severity shown with icon and words; `prefers-reduced-motion` respected (MotionConfig `reducedMotion="user"`, CSS, 3D camera jumps).
 - **Motion**: spring transitions (Motion), shared-element active indicators (`layoutId`), staggered reveals; only `transform` and `opacity` animate; first page paint is never hidden behind an animation; 3D pauses when off-screen.
+
+## Visual language (redesign): "Indus"
+
+- **Palette**: lapis `#2F44D0` (primary), teal `#1BA39C`, saffron `#E89A1C`, jade and pomegranate for status, on pearl `#F3F0EA` (light) or night ink `#080B17` (dark). Inspired by South Asian tile work rather than generic AI purple or warm beige.
+- **Material**: Apple-style glassmorphism (`.glass`, `.glass-strong`: backdrop blur 24 px, 180 % saturation, inner highlight) over a slowly drifting ambient colour field (`.ambient`, transform only, paused for reduced motion).
+- **Type**: Bricolage Grotesque for display, Inter for body, Noto Sans Arabic / Noto Naskh Arabic for Urdu.
+- **Home**: a hero with a rotating gradient line, then a bento where each tile shows something different and alive: Noor's breathing orb and language marquee, two pills joined by a flowing link, a voice equaliser, a CSS 3D cube, and real "last check / last voice screen" results.
+- **Motion**: spring page transitions (opacity and y), pointer-following glare on tiles, critically damped 3D camera, code-generated studio lighting, contact shadows and clear-coat materials in How it works, with adaptive resolution on slower devices.

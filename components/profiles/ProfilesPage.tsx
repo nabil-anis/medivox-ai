@@ -32,7 +32,7 @@ function ProfileForm({ initial, onSave, onCancel }: { initial?: Profile; onSave:
 
   return (
     <form
-      className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-soft"
+      className="glass space-y-3 rounded-3xl p-5"
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return setError(t("profile.nameRequired"));
@@ -98,7 +98,7 @@ function ProfileForm({ initial, onSave, onCancel }: { initial?: Profile; onSave:
         </div>
       </div>
       <div className="flex gap-2 pt-1">
-        <button type="submit" className="flex min-h-11 items-center gap-1.5 rounded-xl bg-accent px-5 text-sm font-medium text-on-accent hover:bg-accent-hover">
+        <button type="submit" className="btn-primary flex min-h-11 items-center gap-1.5 rounded-xl px-5 text-sm font-medium">
           <CheckIcon size={16} /> {t("profile.save")}
         </button>
         <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent">
@@ -119,7 +119,7 @@ export function ProfilesPage() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[760px] px-4 py-6 sm:px-6">
-        <h1 className="font-serif text-3xl font-medium tracking-tight">{t("profile.pageTitle")}</h1>
+        <h1 className="font-serif text-3xl font-bold tracking-tight">{t("profile.pageTitle")}</h1>
         <p className="mt-1 text-muted">{t("profile.pageIntro")}</p>
 
         <ul className="mt-6 space-y-3">
@@ -138,7 +138,7 @@ export function ProfilesPage() {
                       }}
                     />
                   ) : (
-                    <div className={`rounded-2xl border bg-card p-4 shadow-soft ${active ? "border-accent/60" : "border-border"}`}>
+                    <div className={`glass rounded-3xl p-4 ${active ? "border-accent/60" : "border-border"}`}>
                       <div className="flex items-start gap-3">
                         <Avatar name={p.name} demo={p.demo} size={44} />
                         <div className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export function ProfilesPage() {
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {!active && (
-                          <button type="button" onClick={() => update((d) => setActiveProfile(d, p.id))} className="min-h-11 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover">
+                          <button type="button" onClick={() => update((d) => setActiveProfile(d, p.id))} className="btn-primary min-h-11 rounded-xl px-4 text-sm font-medium">
                             {t("profile.use")}
                           </button>
                         )}

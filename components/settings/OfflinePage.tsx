@@ -11,7 +11,7 @@ export function OfflinePage() {
       <WifiOffIcon size={36} className="text-muted" />
       <h1 className="mt-3 font-serif text-2xl font-semibold">{t("offline.title")}</h1>
       <p className="mt-2 max-w-sm text-muted">{t("offline.body")}</p>
-      <Link href="/" className="mt-4 flex min-h-11 items-center rounded-xl bg-accent px-5 text-sm font-medium text-on-accent">
+      <Link href="/" className="btn-primary mt-4 flex min-h-11 items-center rounded-xl px-5 text-sm font-medium">
         {t("offline.home")}
       </Link>
     </div>

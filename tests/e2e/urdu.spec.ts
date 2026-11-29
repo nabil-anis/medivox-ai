@@ -5,7 +5,7 @@ test("switching to Urdu gives a right-to-left layout, Urdu text and AI answers i
   await page.getByRole("button", { name: "Switch language to Urdu" }).first().click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveAttribute("lang", "ur");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("خوش آمدید");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("صحت کی وضاحت،");
   await expect(page.getByTestId("footer")).toHaveText("تعلیمی ٹول، طبی مشورہ نہیں۔");
 
   // The server renders Urdu directly on the next load (cookie), so there is no flash of English.

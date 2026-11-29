@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Naskh_Arabic, Noto_Sans_Arabic, Source_Serif_4 } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Noto_Naskh_Arabic, Noto_Sans_Arabic } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { Providers } from "@/components/Providers";
 import { dirFor, isLang, LANG_COOKIE } from "@/lib/i18n";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const serif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"], display: "swap" });
+const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], display: "swap", axes: ["opsz", "wdth"] });
 // Urdu fonts: only downloaded when Urdu (or Arabic) text is actually shown.
 const arabicSans = Noto_Sans_Arabic({ variable: "--font-arabic-sans", subsets: ["arabic"], weight: ["400", "500", "600"], display: "swap", preload: false });
 const naskh = Noto_Naskh_Arabic({ variable: "--font-naskh", subsets: ["arabic"], weight: ["400", "600"], display: "swap", preload: false });
@@ -25,8 +25,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF9F5" },
-    { media: "(prefers-color-scheme: dark)", color: "#262624" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F0EA" },
+    { media: "(prefers-color-scheme: dark)", color: "#080B17" },
   ],
 };
 
@@ -39,11 +39,18 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const cookieLang = (await cookies()).get(LANG_COOKIE)?.value;
   const lang = isLang(cookieLang) ? cookieLang : "en";
   return (
-    <html lang={lang} dir={dirFor(lang)} className={`${inter.variable} ${serif.variable} ${arabicSans.variable} ${naskh.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={lang} dir={dirFor(lang)} className={`${inter.variable} ${display.variable} ${arabicSans.variable} ${naskh.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="h-full overflow-hidden bg-bg text-text">
+        {/* Slowly drifting light behind the glass (decorative; pauses with reduced motion). */}
+        <div className="ambient no-print" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
         <Providers initialLang={lang}>{children}</Providers>
       </body>
     </html>

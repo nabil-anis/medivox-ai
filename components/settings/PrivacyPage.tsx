@@ -81,7 +81,7 @@ export function PrivacyPage() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <article className="mx-auto w-full max-w-[760px] px-4 py-6 sm:px-6">
-        <h1 className="flex items-center gap-2 font-serif text-3xl font-medium tracking-tight">
+        <h1 className="flex items-center gap-2 font-serif text-3xl font-bold tracking-tight">
           <ShieldIcon size={26} className="text-accent-ink" /> {t("privacy.title")}
         </h1>
         <p className="mt-2 text-muted">{t("app.disclaimer")}</p>

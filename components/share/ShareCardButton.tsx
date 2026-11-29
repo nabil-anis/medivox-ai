@@ -143,7 +143,7 @@ function ShareDialog({ check, onClose }: { check: MedicineCheck; onClose: () => 
           </div>
         )}
         <div className="mt-4 grid gap-2">
-          <button type="button" onClick={() => void share()} disabled={!blob} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent font-medium text-on-accent hover:bg-accent-hover disabled:opacity-50">
+          <button type="button" onClick={() => void share()} disabled={!blob} className="btn-primary flex min-h-12 items-center justify-center gap-2 rounded-xl font-medium disabled:opacity-50">
             <ShareIcon size={18} /> {t("share.share")}
           </button>
           <div className="grid grid-cols-2 gap-2">

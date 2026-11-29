@@ -292,10 +292,10 @@ export function AgentPage() {
           </header>
 
           {!consent ? (
-            <div className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-soft" data-testid="agent-consent">
+            <div className="glass mt-6 rounded-3xl p-5" data-testid="agent-consent">
               <h2 className="font-serif text-lg font-semibold">{t("agent.consentTitle")}</h2>
               <p className="mt-2 text-[0.95rem] leading-relaxed">{t("agent.consentBody")}</p>
-              <button type="button" onClick={() => update((d) => updateSettings(d, { agentConsent: true }))} className="mt-4 min-h-11 rounded-xl bg-accent px-5 text-sm font-medium text-on-accent hover:bg-accent-hover" data-testid="agent-agree">
+              <button type="button" onClick={() => update((d) => updateSettings(d, { agentConsent: true }))} className="btn-primary mt-4 min-h-11 rounded-xl px-5 text-sm font-medium" data-testid="agent-agree">
                 {t("agent.agree")}
               </button>
             </div>
@@ -440,7 +440,7 @@ export function AgentPage() {
                 className="min-h-12 w-full min-w-0 flex-1 rounded-2xl border border-border bg-card px-4 outline-none placeholder:text-ellipsis placeholder:text-muted focus:border-accent"
                 disabled={busy}
               />
-              <button type="submit" disabled={busy || !text.trim()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-40" aria-label={t("agent.send")}>
+              <button type="submit" disabled={busy || !text.trim()} className="btn-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full disabled:opacity-40" aria-label={t("agent.send")}>
                 <SendIcon size={18} />
               </button>
             </form>
@@ -466,7 +466,7 @@ function MicOrb({ phase, level, label, onClick, disabled }: { phase: Phase; leve
         onClick={onClick}
         disabled={disabled}
         whileTap={{ scale: 0.94 }}
-        className={`relative flex h-20 w-20 items-center justify-center rounded-full shadow-soft disabled:opacity-60 ${phase === "listening" ? "bg-danger text-white" : "bg-accent text-on-accent hover:bg-accent-hover"}`}
+        className={`relative flex h-20 w-20 items-center justify-center rounded-full shadow-soft disabled:opacity-60 ${phase === "listening" ? "bg-danger text-white" : "btn-primary"}`}
         aria-label={label}
         aria-pressed={phase === "listening"}
         data-testid="agent-mic"

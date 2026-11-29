@@ -31,7 +31,7 @@ export function TrendPanel({ sessions, alertsOn }: { sessions: VoiceSession[]; a
   const { t } = useI18n();
   const alerts = alertsOn ? detectTrends(sessions) : [];
   return (
-    <section aria-labelledby="trends-heading" className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+    <section aria-labelledby="trends-heading" className="glass rounded-3xl p-5">
       <h2 id="trends-heading" className="flex items-center gap-2 font-serif text-lg font-semibold">
         <ChartIcon className="text-accent-ink" /> {t("voice.trends")}
       </h2>

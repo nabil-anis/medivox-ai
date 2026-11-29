@@ -63,7 +63,7 @@ export function ProfileSwitcher({ compact = false }: { compact?: boolean }) {
         )}
       </button>
       {open && (
-        <div role="menu" className={`absolute top-full z-40 ${compact ? "end-0" : "inset-x-0"} mt-1 min-w-[230px] rounded-2xl border border-border bg-card p-1.5 shadow-soft`}>
+        <div role="menu" className={`glass absolute top-full z-40 ${compact ? "end-0" : "inset-x-0"} mt-1 min-w-[230px] rounded-3xl p-1.5`}>
           {data.profiles.map((p) => (
             <button
               key={p.id}

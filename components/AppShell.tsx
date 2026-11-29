@@ -92,10 +92,10 @@ function NavLink({ href, label, icon: Icon, current, onNavigate, tour, layoutGro
       onClick={onNavigate}
       aria-current={current ? "page" : undefined}
       data-tour={tour}
-      className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${current ? "font-medium text-text" : "text-text/85 hover:bg-card"}`}
+      className={`relative flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors ${current ? "font-medium text-text" : "text-text/80 hover:bg-subtle hover:text-text"}`}
     >
       {current && (
-        <motion.span layoutId={`nav-active-${layoutGroup}`} className="absolute inset-0 rounded-xl bg-card shadow-soft" transition={{ type: "spring", stiffness: 500, damping: 40 }} />
+        <motion.span layoutId={`nav-active-${layoutGroup}`} className="glass-strong absolute inset-0 rounded-2xl" transition={{ type: "spring", stiffness: 520, damping: 38 }} />
       )}
       <Icon className={`relative ${current ? "text-accent-ink" : "text-muted"}`} />
       <span className="relative">{label}</span>
@@ -109,7 +109,7 @@ function Sidebar({ onNavigate, group }: { onNavigate: () => void; group: string 
   const { t } = useI18n();
   return (
     <div className="flex h-full flex-col">
-      <div className="px-4 pb-2 pt-4">
+      <div className="px-4 pb-3 pt-5">
         <Link href="/" onClick={onNavigate} aria-label={t("nav.home")} className="inline-block rounded-xl">
           <Logo name={t("app.name")} />
         </Link>
@@ -124,7 +124,7 @@ function Sidebar({ onNavigate, group }: { onNavigate: () => void; group: string 
             onNavigate();
             router.push(`/?new=${Date.now().toString(36)}`);
           }}
-          className="mb-2 flex min-h-11 w-full items-center gap-3 rounded-xl border border-border bg-card px-3 text-sm font-medium shadow-soft hover:border-accent"
+          className="btn-primary mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-3 text-sm font-semibold"
         >
           <PlusIcon /> {t("nav.newChat")}
         </button>
@@ -146,7 +146,7 @@ function Sidebar({ onNavigate, group }: { onNavigate: () => void; group: string 
           </Suspense>
         </div>
       </div>
-      <div className="flex items-center gap-2 border-t border-border px-2.5 py-2.5">
+      <div className="flex items-center gap-2 px-2.5 py-3">
         <LangToggle />
         <ThemeToggle />
       </div>
@@ -166,7 +166,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const pathname = usePathname();
   const { t } = useI18n();
   return (
-    <nav aria-label={t("nav.main")} className="no-print grid grid-cols-5 border-t border-border bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label={t("nav.main")} className="no-print glass-strong mx-3 mb-[max(env(safe-area-inset-bottom),0.6rem)] grid grid-cols-5 rounded-[26px] p-1 md:hidden">
       {TABS.map(({ href, key, icon: Icon }) => {
         const current = pathname === href;
         return (
@@ -174,15 +174,15 @@ function BottomNav({ onMore }: { onMore: () => void }) {
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
-            className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] ${current ? "font-medium text-text" : "text-muted"}`}
+            className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.7rem] ${current ? "font-semibold text-accent-ink" : "text-muted"}`}
           >
-            {current && <motion.span layoutId="tab-active" className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-accent" />}
-            <Icon size={20} className={current ? "text-accent-ink" : ""} />
-            <span className="max-w-full truncate px-1">{t(key)}</span>
+            {current && <motion.span layoutId="tab-active" className="absolute inset-0 rounded-[22px] bg-accent/12" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
+            <Icon size={20} className="relative" />
+            <span className="relative max-w-full truncate px-1">{t(key)}</span>
           </Link>
         );
       })}
-      <button type="button" onClick={onMore} className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] text-muted" aria-label={t("nav.menu")}>
+      <button type="button" onClick={onMore} className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.7rem] text-muted" aria-label={t("nav.menu")}>
         <DotsIcon size={20} />
         <span>{t("nav.more")}</span>
       </button>
@@ -207,18 +207,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
         {t("app.skip")}
       </a>
-      <aside className="no-print hidden w-[272px] shrink-0 border-e border-border bg-sidebar md:block" aria-label={t("nav.main")}>
-        <Sidebar onNavigate={close} group="desktop" />
+      {/* Floating glass sidebar. */}
+      <aside className="no-print hidden w-[284px] shrink-0 p-3 pe-0 md:block" aria-label={t("nav.main")}>
+        <div className="glass-strong h-full overflow-hidden rounded-[28px]">
+          <Sidebar onNavigate={close} group="desktop" />
+        </div>
       </aside>
 
       {open && (
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
-          <button type="button" className="absolute inset-0 bg-black/30" aria-label={t("nav.closeMenu")} onClick={close} />
+          <motion.button type="button" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/25" aria-label={t("nav.closeMenu")} onClick={close} />
           <motion.aside
             initial={{ x: dir === "rtl" ? "100%" : "-100%" }}
             animate={{ x: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 40 }}
-            className="absolute inset-y-0 start-0 w-[85%] max-w-[300px] border-e border-border bg-sidebar shadow-xl"
+            className="glass-strong absolute inset-y-2 start-2 w-[84%] max-w-[300px] overflow-hidden rounded-[28px]"
           >
             <button type="button" onClick={close} className="absolute end-2 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-card" aria-label={t("nav.closeMenu")}>
               <CloseIcon />
@@ -229,7 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print flex items-center gap-1 border-b border-border px-2 py-1.5 md:hidden">
+        <header className="no-print glass mx-2 mt-2 flex items-center gap-1 rounded-[22px] px-1.5 py-1 md:hidden">
           <button type="button" onClick={() => setOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-card" aria-label={t("nav.menu")} aria-expanded={open}>
             <MenuIcon />
           </button>
@@ -243,7 +246,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main" className="flex min-h-0 flex-1 flex-col">
           {children}
         </main>
-        <footer className="no-print border-t border-border px-4 py-1.5 text-center text-xs text-muted" data-testid="footer">
+        <footer className="no-print px-4 py-1.5 text-center text-[0.7rem] tracking-wide text-muted" data-testid="footer">
           {t("app.footer")}
         </footer>
         <BottomNav onMore={() => setOpen(true)} />

@@ -135,7 +135,7 @@ export function MedicineResultCard({ check }: { check: MedicineCheck }) {
 
   if (!result) {
     return (
-      <article className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6" aria-label={t("res.title")} data-testid="medicine-result" data-pending={check.pending ? "true" : undefined}>
+      <article className="glass rounded-3xl p-5 sm:p-6" aria-label={t("res.title")} data-testid="medicine-result" data-pending={check.pending ? "true" : undefined}>
         {header}
         <p role="status" className="flex items-center gap-2 rounded-xl bg-subtle px-4 py-3 text-sm">
           <WifiOffIcon size={17} className="text-muted" />
@@ -155,7 +155,7 @@ export function MedicineResultCard({ check }: { check: MedicineCheck }) {
   ].join(" ");
 
   return (
-    <article className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6" aria-label={t("res.title")} data-testid="medicine-result">
+    <article className="glass rounded-3xl p-5 sm:p-6" aria-label={t("res.title")} data-testid="medicine-result">
       {header}
       {check.sample && <p className="mb-3 rounded-xl border border-dashed border-accent/60 px-3 py-2 text-xs text-accent-ink">{t("res.sampleNote")}</p>}
 
