@@ -229,9 +229,19 @@ export const pairResultSchema = z.object({
   evidenceQuote: z.string(),
   source: z.string(),
   advice: z.string(),
+  /** "ai": no FDA label exists for one side (a food, herb or local product), so Gemini's pharmacist knowledge was used. */
+  basis: z.enum(["label", "ai"]).optional(),
 });
 
 export type PairResult = z.infer<typeof pairResultSchema>;
+
+/** Gemini's general-knowledge answer for a pair with no FDA label (foods, herbs, local products). */
+export const aiPairSchema = z.object({
+  verdict: z.enum(["avoid_or_caution", "no_known_problem", "unsure"]),
+  severity: severitySchema,
+  explanation: z.string().min(1).max(500),
+  advice: z.string().min(1).max(300),
+});
 
 export const labelSummarySchema = z.object({
   ingredient: z.string(),

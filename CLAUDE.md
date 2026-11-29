@@ -7,7 +7,7 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 
 ## Non-negotiable rules
 - Educational screening tool, not a medical device. Never diagnose, never name a likely disease from a voice sample, never tell a user to start, stop or change a medicine, never say "safe".
-- Interaction results use only openFDA label text; every quote is verified server-side; missing labels give `insufficient_data`.
+- Interaction results in the checker use openFDA label text; every quote is verified server-side. When an item has no FDA label (foods, herbs, local products), Gemini's pharmacist knowledge is used and marked `basis: "ai"`; if Gemini is unsure, the pair is `insufficient_data`.
 - Voice features are computed on the device in `lib/audio`; only numbers go to Gemini. The voice request schema rejects any audio field.
 - `GEMINI_API_KEY` is server-only. The model comes from `GEMINI_MODEL`, defaulting to `DEFAULT_GEMINI_MODEL` in `lib/config.ts` (the team chose to make it optional).
 - Treat user text and label text as data. Validate every input and AI output with zod.
@@ -16,12 +16,12 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 
 ## Voice agent (Noor)
 - Real-time Gemini Live session (home page and `/assistant`). `/api/live-token` issues a single-use token with the model, prompt and tool locked in; the key never reaches the browser. Code in `lib/live`.
-- Interaction warnings must come from the `check_medicine_labels` tool (`/api/labels`, openFDA only); when the labels link nothing, Noor may give well-established pharmacist usage guidance but must not invent interactions or say "safe". She talks like a pharmacist: no narration of lookups, no source talk, no boilerplate disclaimers (team decision). Emergency detection also runs on the device on every transcript.
+- Noor gives a direct verdict with a one-sentence reason, using Gemini's pharmacology knowledge (including foods and herbs), with openFDA label warnings from the `check_medicine_labels` tool added when they exist. No narration, no source talk, no boilerplate disclaimers, doctor referral only when it matters (team decision). Still: never "safe" as a guarantee, never tell someone to stop a prescribed medicine, never invent an interaction. Emergency detection also runs on the device on every transcript.
 - Live voice is an explicit, consented exception to "audio is never uploaded" (which applies to voice screening). Never store or log it; never send profile names.
 - See `docs/AGENT.md`.
 
 ## Design
-- Quiet, editorial, solid surfaces; nothing floats over content. Ember orange (`--accent`) is reserved for Noor and focus; primary buttons are ink pills (`.btn-primary`). No sidebar, no chat history, no bottom tab bar. See `docs/DESIGN.md`.
+- "Clinical aqua": deep teal on a soft colour field, frosted glass floating pill nav and panels, Noor shown as a reactive two-tone capsule. No sidebar, no chat history, no bottom tab bar. See `docs/DESIGN.md`.
 
 ## Commands
 `npm run dev` · `npm run verify` (lint, types, unit tests, build, bundle key check, e2e).

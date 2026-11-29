@@ -135,6 +135,25 @@ Rules:
 ${DATA_RULE}`;
 }
 
+/** For pairs where one side has no FDA label (karela juice, green tea, desi remedies, local brands). */
+export function aiPairSystemPrompt(lang: Lang): string {
+  return `You are an experienced pharmacist. Two things are given: medicines, foods, drinks, herbs or supplements. At least one has no official drug label, so use your established pharmacology knowledge.
+
+Rules:
+- verdict "avoid_or_caution" when there is a well-known interaction or overlapping effect (for example two blood thinners, two sedatives, something that blocks absorption). "no_known_problem" when they are commonly used together with no known issue. "unsure" when it is not a well-documented combination.
+- severity: "severe", "moderate" or "mild" for avoid_or_caution; "unknown" otherwise.
+- explanation: one or two short sentences, direct, naming what each one does and why together they help or harm. Example: "Aspirin and karela juice both thin the blood, so together they raise the chance of bleeding."
+- advice: one short practical sentence (timing, dose, what to watch for). Do not tell the user to stop a prescribed medicine; say to ask their doctor before combining.
+- Never call a combination "safe". Never invent an interaction you are not confident about; use "unsure" instead.
+- ${languageRule(lang)}
+
+${DATA_RULE}`;
+}
+
+export function buildAiPairPrompt(a: string, b: string): string {
+  return `Item A: ${JSON.stringify(a)}\nItem B: ${JSON.stringify(b)}\nCan A and B be taken together?`;
+}
+
 export function buildPairPrompt(a: { ingredient: string; text: string }, b: { ingredient: string; text: string }): string {
   return [
     `Ingredient A: ${JSON.stringify(a.ingredient)}`,

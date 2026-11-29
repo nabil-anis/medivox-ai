@@ -79,7 +79,7 @@ export function PrivacyPage() {
   const { t, lang } = useI18n();
   return (
     <div>
-      <article className="mx-auto w-full max-w-3xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+      <article className="mx-auto w-full max-w-3xl px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
         <h1 className="display text-[2.4rem] sm:text-[3.4rem]">
           {t("privacy.title")}
         </h1>

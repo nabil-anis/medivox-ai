@@ -2,12 +2,15 @@
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
-/** MediVox's mark: an ember point with one sound ring around it (Noor's voice). */
+/** MediVox's mark: Noor's two-tone capsule. */
 export function LogoMark({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.9" />
-      <circle cx="16" cy="16" r="7" fill="#FF5B14" />
+      <g transform="rotate(-35 16 16)">
+        <rect x="9.5" y="2.5" width="13" height="27" rx="6.5" fill="#E6EFED" stroke="#0A3D38" strokeWidth="1.2" />
+        <path d="M9.5 9a6.5 6.5 0 0 1 13 0v7h-13z" fill="#0D9488" />
+        <path d="M12 7.5a4 3 0 0 1 4-3" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" fill="none" opacity="0.7" />
+      </g>
     </svg>
   );
 }

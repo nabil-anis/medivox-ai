@@ -53,7 +53,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           role="dialog"
           aria-modal="true"
           aria-label={t("nav.main")}
-          className="fixed inset-0 z-50 flex flex-col bg-bg md:hidden"
+          className="glass-strong fixed inset-2 z-50 flex flex-col rounded-[28px] md:hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -105,17 +105,9 @@ function Header() {
   const { t } = useI18n();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <header className={`no-print sticky top-0 z-40 bg-bg transition-[border-color] ${scrolled ? "border-b border-border" : "border-b border-transparent"}`}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
+    <header className="no-print fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+      <div className="glass-strong mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full ps-4 pe-1.5 sm:ps-5">
         <Link href="/" aria-label={t("nav.home")} className="flex min-h-11 shrink-0 items-center">
           <Logo />
         </Link>
@@ -129,10 +121,10 @@ function Header() {
                     href={n.href}
                     data-tour={n.tour}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex min-h-11 items-center rounded-full px-4 text-[0.95rem] transition-colors ${active ? "font-semibold text-text" : "text-muted hover:text-text"}`}
+                    className={`relative flex min-h-11 items-center rounded-full px-4 text-[0.95rem] transition-colors ${active ? "font-semibold text-accent-ink" : "text-muted hover:text-text"}`}
                   >
-                    {t(n.key)}
-                    {active && <motion.span layoutId="nav-dot" className="absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent rtl:translate-x-1/2" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                    {active && <motion.span layoutId="nav-pill" className="absolute inset-y-1 inset-x-0 rounded-full bg-accent/12 ring-1 ring-accent/20" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                    <span className="relative">{t(n.key)}</span>
                   </Link>
                 </li>
               );
@@ -158,7 +150,7 @@ function Header() {
 function Footer() {
   const { t } = useI18n();
   return (
-    <footer className="no-print mt-auto border-t border-border">
+    <footer className="no-print mt-auto">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:px-6 md:flex-row md:items-center md:justify-between">
         <p data-testid="footer">{t("app.footer")}</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-1">
@@ -184,12 +176,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   return (
     <div className="flex min-h-dvh flex-col">
+      <div className="mesh no-print" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
         {t("app.skip")}
       </a>
       <Header />
       <OfflineBanner />
-      <main id="main" className="flex flex-1 flex-col">
+      <main id="main" className="flex flex-1 flex-col pt-20 sm:pt-24">
         {children}
       </main>
       <Footer />

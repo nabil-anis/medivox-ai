@@ -6,12 +6,13 @@ describe("Noor live session", () => {
   it("keeps the non-negotiable safety rules in the locked system prompt", () => {
     const p = liveSystemPrompt({ uiLanguage: "en" });
     expect(p).toContain(LIVE_TOOL_NAME);
-    expect(p).toMatch(/Do not invent interactions/);
-    expect(p).toMatch(/Never use the word "safe"/);
-    expect(p).toMatch(/Never narrate what you are doing/);
-    expect(p).toMatch(/Never tell someone to start, stop or change a prescribed medicine/);
+    expect(p).toMatch(/Never invent an interaction/);
+    expect(p).toMatch(/Do not use the word "safe" as a guarantee/);
+    expect(p).toMatch(/Never narrate/);
+    expect(p).toMatch(/Give a clear verdict in the first words/);
+    expect(p).toMatch(/Do not tell someone to stop a medicine their doctor prescribed/);
     expect(p).toMatch(/Rescue 1122/);
-    expect(p).toMatch(/never diagnose/);
+    expect(p).toMatch(/Never diagnose/);
   });
 
   it("starts in Urdu when the app is in Urdu, and never includes profile names", () => {

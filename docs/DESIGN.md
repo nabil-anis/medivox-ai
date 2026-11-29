@@ -383,11 +383,11 @@ flowchart TB
 - **Motion**: spring transitions (Motion), shared-element active indicators (`layoutId`), staggered reveals; only `transform` and `opacity` animate; first page paint is never hidden behind an animation; 3D pauses when off-screen.
 
 
-## Visual language
+## Visual language: "clinical aqua"
 
-- **Idea**: a quiet, precise instrument with one warm signal. Neutral paper `#FBFAF8` and ink `#111113` (night `#0B0B0C` / `#F5F5F7`), with **ember orange** `#FF5B14` reserved for Noor's orb, focus and the active-page dot.
-- **No dashboard**: no sidebar, no chat history, no cards in grids, no bottom tab bar, no glass or anything floating over content. A slim top bar, the page, and a plain footer.
-- **Type**: Inter at display sizes (weight 650, tracking -0.035em) for big editorial headlines; Noto Sans Arabic / Noto Naskh Arabic for Urdu.
-- **Home**: Noor is the hero (headline, the orb, one button). Below, three numbered editorial rows lead to the medicine checker, voice check and 3D explainer.
-- **Medicine checker**: one continuous column: a single large input line with chips, then the answer right below, then earlier checks.
-- **Motion**: the orb breathes when idle and swells with the live input or output level (transform only); a spinning ring while labels are checked; spring page transitions; everything stops with reduced motion.
+- **Palette**: deep pharmacy teal (`--ink` #0A3D38 buttons, `--accent` #0D9488, `--accent-ink` #0A6B62 text) over a soft living colour field of mint, aqua and periwinkle (night: deep teal, blue and violet). A teal to blue to violet gradient marks key headline words.
+- **Material**: Apple-style frosted glass (`.glass`, `.glass-strong`) for the floating pill nav bar, the mobile menu sheet and content panels. The nav floats above the page; `main` is padded so it never hides content.
+- **Noor**: a two-tone capsule (teal and pearl) instead of an abstract orb. It floats when idle, its halves pull apart with the live input and output level, and it spins while label warnings are fetched.
+- **Home**: Noor as the hero, a four-fact strip (real-time voice, FDA labels, Urdu and 15 more, private), then three full-width glass panels with their own living visuals (interacting pills, a voice equaliser, a 3D cube), alternating sides.
+- **Type**: Inter at display sizes (650, -0.035em); Noto Sans Arabic / Noto Naskh Arabic for Urdu.
+- **Motion**: transform and opacity only; spring page transitions; scroll reveals; everything stops with reduced motion.

@@ -93,3 +93,15 @@ test("rejects images that are not what they claim", async ({ request }) => {
   const res = await request.post("/api/identify", { data: { image: { mimeType: "image/png", data: Buffer.from("<svg>" + "x".repeat(200)).toString("base64") } } });
   expect(res.status()).toBe(400);
 });
+
+test("foods and herbs with no FDA label get a clearly marked answer from Gemini's pharmacist knowledge", async ({ request }) => {
+  const res = await request.post("/api/check", {
+    data: { medicines: [{ name: "Warfarin", ingredients: ["warfarin"] }, { name: "Karela juice", ingredients: ["karela juice"] }] },
+  });
+  expect(res.ok()).toBeTruthy();
+  const pair = (await res.json()).pairs[0];
+  expect(pair.basis).toBe("ai");
+  expect(pair.status).toBe("interaction_found");
+  expect(pair.explanation).toContain("MOCK_AI_PAIR");
+  expect(pair.source).toContain("no FDA label for karela juice");
+});

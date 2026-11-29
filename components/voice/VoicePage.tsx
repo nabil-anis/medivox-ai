@@ -24,7 +24,7 @@ export function VoicePage() {
 
   return (
     <div>
-      <div className="mx-auto w-full max-w-3xl space-y-10 px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+      <div className="mx-auto w-full max-w-3xl space-y-10 px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
         <header className="pb-6">
           <p className="eyebrow">{t("voice.eyebrow")}</p>
           <h1 className="display mt-3 text-[2.4rem] sm:text-[3.4rem]">{t("voice.bigTitle")}</h1>

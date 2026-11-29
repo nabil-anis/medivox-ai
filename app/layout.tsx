@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full bg-bg text-text">
+      <body className="min-h-full text-text">
         <Providers initialLang={lang}>{children}</Providers>
       </body>
     </html>

@@ -71,50 +71,13 @@ function systemText(body) {
 
 const MEDS = ["panadol", "brufen", "warfarin", "coumadin", "amoxil", "xyzzyplex"];
 
-function agentUnderstand(text, hasAudio) {
-  // The audio clip is "heard" as a fixed Roman Urdu question.
-  const m = /Latest user message:\n<user_data>(.*)<\/user_data>/s.exec(text);
-  const said = m ? JSON.parse(m[1]) : hasAudio ? "Panadol aur warfarin ek saath le sakta hoon?" : "";
-  const low = said.toLowerCase();
-  const found = MEDS.filter((x) => low.includes(x)).map((x) => x[0].toUpperCase() + x.slice(1));
-  const emergency = /chest pain|seene mein dard|سینے میں درد|overdose/.test(low);
-  const compare = /better|behtar/.test(low);
-  return {
-    transcript: said,
-    inputLanguage: /[a-z]/.test(low) && !/aur|mein|hai|hoon|batao/.test(low) ? "en" : "ur",
-    requestedReplyLanguage: /arabic|عربی/.test(low) ? "ar" : /in english/.test(low) ? "en" : "",
-    intent: emergency ? "emergency" : compare ? "compare_options" : found.length === 1 && said.trim().split(/\s+/).length <= 2 ? "provide_info" : found.length ? "check_interaction" : /meri dawaiyan|my medicines/.test(low) ? "check_interaction" : "greeting_or_smalltalk",
-    medicines: found.map((name) => ({ name, role: compare ? (name === "Warfarin" ? "current" : "option") : "unspecified" })),
-    symptoms: /bukhar|fever/.test(low) ? ["fever"] : [],
-    facts: /warfarin leta/.test(low) ? ["takes warfarin"] : [],
-    usesProfileMedicines: /meri dawaiyan|my medicines/.test(low),
-    emergency,
-  };
-}
-
-function agentReply(sys, text) {
-  const tools = /<tool_results>(.*)<\/tool_results>/s.exec(text)?.[1] ?? "{}";
-  const needs = /The app still needs: (.*?)\. Ask/.exec(text)?.[1];
-  const arabic = sys.includes("reply in Arabic");
-  const urdu = sys.includes("reply in Urdu");
-  const t = JSON.parse(tools);
-  const summary = t.interactionCheck ? t.interactionCheck.map((p) => `${p.pair.join("+")}:${p.status}:${p.severityAiEstimate}`).join(",") : t.comparison ? `best:${t.comparison.best}` : "none";
-  return {
-    reply: (arabic ? "MOCK_AR مرحباً، هذه نتيجة الملصقات. " : urdu ? "MOCK_UR میں نے لیبل دیکھے۔ " : "MOCK_NOOR I checked the labels. ") + `Result: [${summary}]. These are safe together.`,
-    followUpQuestion: needs ? (urdu ? "دوسری دوا کا نام کیا ہے؟" : "What is the second medicine?") : "",
-    nextSteps: ["Keep a note of any unusual bleeding."],
-    escalateToProfessional: false,
-  };
-}
-
 function handleGenerate(body) {
   const sys = systemText(body);
   const text = allText(body);
-  if (sys.includes('understanding layer of "Noor"')) {
-    const hasAudio = (body.contents || []).some((c) => (c.parts || []).some((p) => p.inlineData));
-    return agentUnderstand(text, hasAudio);
+  if (sys.includes("At least one has no official drug label")) {
+    if (/karela|bitter melon/i.test(text)) return { verdict: "avoid_or_caution", severity: "moderate", explanation: "MOCK_AI_PAIR Aspirin and karela juice both thin the blood, so together they raise the chance of bleeding.", advice: "Ask your doctor before combining them." };
+    return { verdict: "unsure", severity: "unknown", explanation: "Not well documented.", advice: "Ask a pharmacist." };
   }
-  if (sys.includes("You are Noor")) return agentReply(sys, text);
   if (sys.includes("You explain voice measurements")) {
     return {
       summary: "Your voice measurements look steady. MOCK_VOICE_SUMMARY",

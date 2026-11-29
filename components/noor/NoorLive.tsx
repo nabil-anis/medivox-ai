@@ -9,39 +9,57 @@ import { useActiveProfile, useData } from "@/lib/store/store";
 import { useReducedMotion } from "../three/hooks";
 import { CloseIcon, MicIcon, MicOffIcon, SendIcon } from "../ui/icons";
 
-/** The orb: breathes when idle, swells with the user's voice and Noor's, spins a ring while checking labels. */
-function Orb({ status, conv }: { status: LiveStatus; conv: React.RefObject<LiveConversation | null> }) {
-  const halo = useRef<HTMLSpanElement>(null);
-  const core = useRef<HTMLSpanElement>(null);
+/**
+ * Noor is a capsule. It floats when idle, its two halves pull apart with the
+ * user's voice and Noor's (transform only), and it spins while checking.
+ */
+function Capsule({ status, conv }: { status: LiveStatus; conv: React.RefObject<LiveConversation | null> }) {
+  const top = useRef<HTMLSpanElement>(null);
+  const bottom = useRef<HTMLSpanElement>(null);
+  const glow = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (reduced || (status !== "listening" && status !== "speaking")) {
-      if (halo.current) halo.current.style.transform = "";
-      if (core.current) core.current.style.transform = "";
-      return;
-    }
+    const reset = () => {
+      if (top.current) top.current.style.transform = "";
+      if (bottom.current) bottom.current.style.transform = "";
+      if (glow.current) glow.current.style.transform = "";
+    };
+    if (reduced || (status !== "listening" && status !== "speaking")) return reset();
     let raf = 0;
     let smooth = 0;
     const tick = () => {
       const c = conv.current;
-      const level = c ? (status === "speaking" ? c.outputLevel() * 2.2 : c.inputLevel * 3) : 0;
-      smooth += (Math.min(level, 1) - smooth) * 0.25;
-      if (halo.current) halo.current.style.transform = `scale(${1 + smooth * 0.55})`;
-      if (core.current) core.current.style.transform = `scale(${1 + smooth * 0.08})`;
+      const level = c ? (status === "speaking" ? c.outputLevel() * 2.4 : c.inputLevel * 3.2) : 0;
+      smooth += (Math.min(level, 1) - smooth) * 0.28;
+      const gap = 2 + smooth * 26;
+      if (top.current) top.current.style.transform = `translateY(${-gap}px)`;
+      if (bottom.current) bottom.current.style.transform = `translateY(${gap}px)`;
+      if (glow.current) glow.current.style.transform = `scale(${1 + smooth * 0.6})`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      reset();
+    };
   }, [status, conv, reduced]);
 
+  const live = status === "listening" || status === "speaking";
   return (
-    <span className="relative block h-56 w-56 sm:h-64 sm:w-64" aria-hidden="true">
-      <span ref={halo} className="noor-halo absolute -inset-10 rounded-full transition-transform duration-100 will-change-transform" />
-      {status === "checking" && (
-        <span className="noor-checking absolute -inset-3 rounded-full border-2 border-transparent border-t-accent border-r-accent/40" />
+    <span className="relative flex h-72 w-72 items-center justify-center sm:h-80 sm:w-80" aria-hidden="true">
+      {live && (
+        <>
+          <span className="ring-pulse absolute inset-6 rounded-full border border-accent/50" />
+          <span className="ring-pulse absolute inset-6 rounded-full border border-accent/40 [animation-delay:1.1s]" />
+        </>
       )}
-      <span ref={core} className={`noor-orb absolute inset-0 rounded-full will-change-transform ${status === "idle" || status === "error" ? "noor-idle" : ""}`} />
+      <span className="glass absolute inset-8 rounded-full" />
+      <span className={`capsule ${status === "checking" ? "capsule-checking" : status === "idle" || status === "error" || status === "connecting" ? "capsule-idle" : ""}`}>
+        <span ref={glow} className="capsule-shadow" />
+        <span ref={top} className="capsule-half capsule-top" />
+        <span ref={bottom} className="capsule-half capsule-bottom" />
+      </span>
     </span>
   );
 }
@@ -180,15 +198,21 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
   const shown = captions.filter((c) => c.text.trim());
 
   return (
-    <section className={`flex w-full flex-col items-center text-center ${variant === "hero" ? "" : "min-h-[calc(100dvh-4rem)] justify-center py-10"}`} aria-labelledby="noor-title" data-testid="noor">
-      <p className="eyebrow">{t("noor.eyebrow")}</p>
+    <section className={`flex w-full flex-col items-center text-center ${variant === "hero" ? "" : "min-h-[calc(100dvh-7rem)] justify-center py-6"}`} aria-labelledby="noor-title" data-testid="noor">
+      <p className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-muted">
+        <span className="relative flex h-2 w-2">
+          <span className="ring-pulse absolute inset-0 rounded-full bg-accent" />
+          <span className="relative h-2 w-2 rounded-full bg-accent" />
+        </span>
+        {t("noor.eyebrow")}
+      </p>
       <h1 id="noor-title" className="display mt-4 max-w-5xl text-[2.6rem] sm:text-[4.4rem]">
         {t("noor.title")}
-        <span className="block text-muted">{t("noor.titleAlt")}</span>
+        <span className="text-gradient block pb-1">{t("noor.titleAlt")}</span>
       </h1>
       <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-muted sm:text-lg">{t("noor.sub")}</p>
 
-      <div className="mt-12 flex w-full max-w-xl flex-col items-center gap-8">
+      <div className="mt-6 flex w-full max-w-xl flex-col items-center gap-6">
         <AnimatePresence>{emergency && <Emergency onClose={() => setEmergency(false)} />}</AnimatePresence>
 
         <button
@@ -200,12 +224,7 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
           data-testid="noor-orb"
           tabIndex={active ? -1 : 0}
         >
-          <Orb status={status} conv={conv} />
-          {!active && (
-            <span className="absolute inset-0 flex items-center justify-center text-[#111113]">
-              <MicIcon size={40} />
-            </span>
-          )}
+          <Capsule status={status} conv={conv} />
         </button>
 
         <p className={`min-h-7 text-base font-medium ${error ? "text-danger" : status === "idle" ? "text-muted" : ""}`} role="status" aria-live="polite" data-testid="noor-status">

@@ -1,7 +1,8 @@
 import "server-only";
 import { LIMITS } from "./config";
 import { generateJson } from "./gemini/client";
-import { buildFoodPrompt, buildPairPrompt, foodSystemPrompt, pairSystemPrompt } from "./gemini/prompts";
+import { aiPairSystemPrompt, buildAiPairPrompt, buildFoodPrompt, buildPairPrompt, foodSystemPrompt, pairSystemPrompt } from "./gemini/prompts";
+import { aiPairSchema } from "./gemini/schemas";
 import {
   foodAiResultSchema,
   pairAiResultSchema,
@@ -168,6 +169,25 @@ export function finalizeFoodNotes(label: DrugLabel, notes: { topic: FoodNote["to
     .map((n) => ({ ingredient: label.ingredient, topic: n.topic, note: n.note, evidenceQuote: n.evidenceQuote.trim(), source }));
 }
 
+async function aiPair(pair: IngredientPair, missing: string, labels: DrugLabel[], lang: Lang): Promise<PairResult> {
+  const ai = await generateJson({ system: aiPairSystemPrompt(lang), parts: [{ text: buildAiPairPrompt(pair.a, pair.b) }], schema: aiPairSchema, temperature: 0 });
+  if (ai.verdict === "unsure") throw new Error("unsure");
+  const caution = ai.verdict === "avoid_or_caution";
+  const clean = (t: string) => (containsSafeClaim(t) ? "" : t);
+  const explanation = clean(ai.explanation);
+  if (!explanation) throw new Error("unsafe wording");
+  return {
+    pair: [pair.a, pair.b],
+    status: caution ? "interaction_found" : "none_found_in_labels",
+    severity: caution && ai.severity !== "unknown" ? ai.severity : "unknown",
+    explanation,
+    evidenceQuote: "",
+    source: lang === "ur" ? `Gemini کی عمومی فارماسسٹ معلومات (${missing} کا FDA لیبل نہیں)` : `Gemini pharmacist knowledge (no FDA label for ${missing})`,
+    advice: clean(ai.advice) || pharmacistAdvice(lang),
+    basis: "ai",
+  };
+}
+
 export async function checkMedicines(req: CheckRequest, opts: { foodNotes?: boolean } = {}): Promise<CheckResponse> {
   const lang: Lang = req.language ?? "en";
   const allPairs = buildPairs(req.medicines);
@@ -186,6 +206,14 @@ export async function checkMedicines(req: CheckRequest, opts: { foodNotes?: bool
       const missing = [la, lb].filter((l) => l && !l.found).map((l) => l!.ingredient);
       const failed = [la, lb].some((l) => l && !l.found && l.reason === "error");
       const names = missing.join(lang === "ur" ? " اور " : " and ");
+      if (!failed) {
+        // No FDA label (often a food, herb or local product): use Gemini's pharmacist knowledge, clearly marked.
+        try {
+          return await aiPair(pair, names, found, lang);
+        } catch {
+          /* fall through to "not enough data" */
+        }
+      }
       return insufficient(pair, failed ? TEXT.unreachable[lang](names) : TEXT.noLabel[lang](names), found, lang);
     }
     // AppErrors (bad key, rate limit, invalid AI output) bubble up to the route.

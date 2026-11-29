@@ -118,7 +118,7 @@ export function ProfilesPage() {
 
   return (
     <div>
-      <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
         <h1 className="display text-[2.4rem] sm:text-[3.4rem]">{t("profile.pageTitle")}</h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">{t("profile.pageIntro")}</p>
 

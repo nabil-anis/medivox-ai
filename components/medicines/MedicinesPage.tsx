@@ -21,7 +21,7 @@ export function MedicinesPage() {
   const earlier = profile.checks.filter((c) => c.id !== latestId);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
       <MedicineChecker
         key={round}
         onComplete={(id) => {

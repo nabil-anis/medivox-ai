@@ -72,13 +72,13 @@ function PairCard({ pair }: { pair: PairResult }) {
           <SeverityBadge severity={pair.severity} label={t("res.severity", { s: t(`res.sev.${pair.severity}`) })} />
         ) : (
           <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted">
-            <InfoIcon size={13} /> {t(`res.status.${pair.status}`)}
+            <InfoIcon size={13} /> {pair.basis === "ai" ? t("res.aiBasis") : t(`res.status.${pair.status}`)}
           </span>
         )}
       </div>
-      {found && <p className="mt-1 text-sm font-medium">{t("res.status.interaction_found")}</p>}
+      {found && <p className="mt-1 text-sm font-medium">{pair.basis === "ai" ? t("res.aiBasis") : t("res.status.interaction_found")}</p>}
       <p className="mt-2 font-serif leading-relaxed" dir="auto">
-        {pair.status === "none_found_in_labels" ? t("res.noneText") : pair.explanation}
+        {pair.status === "none_found_in_labels" && pair.basis !== "ai" ? t("res.noneText") : pair.explanation}
       </p>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mt-1 flex min-h-11 items-center gap-1 text-sm text-accent-ink">
         <ChevronDownIcon size={15} className={`transition-transform ${open ? "rotate-180" : ""}`} />

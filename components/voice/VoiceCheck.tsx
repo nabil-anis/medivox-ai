@@ -163,7 +163,7 @@ export function VoiceCheck({ onComplete, onCancel }: { onComplete: (sessionId: s
   const secondaryBtn = "flex min-h-12 items-center justify-center gap-2 rounded-full border border-border px-5 text-[0.95rem] hover:bg-subtle";
 
   return (
-    <section className="w-full" aria-labelledby="voice-heading" data-testid="voice-check">
+    <section className="glass w-full rounded-[32px] p-6 sm:p-8" aria-labelledby="voice-heading" data-testid="voice-check">
       <div className="mb-6 flex items-center justify-between gap-3 border-b border-border pb-4">
         <h2 id="voice-heading" ref={headingRef} tabIndex={-1} className="eyebrow outline-none">
           {t("voice.title")}
