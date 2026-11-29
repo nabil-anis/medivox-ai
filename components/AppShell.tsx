@@ -142,7 +142,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         <Footer />
-        <div className="h-28 md:h-32" aria-hidden="true" />
+        <div className="h-16 md:h-20" aria-hidden="true" />
         <Dock onSearch={() => setPalette(true)} />
         <TabBar onMore={() => setPalette(true)} />
         <CommandPalette

@@ -55,3 +55,15 @@ test("tapping the logo opens the project sheet with the team and numbers", async
   await expect(sheet).toContainText("F23CSC009");
   await expect(sheet).toContainText("BodyParts3D");
 });
+
+test("bottom navigation hides while reading and returns when scrolling up", async ({ page }) => {
+  await open(page, "/lab");
+  const dock = page.getByRole("navigation", { name: "Main" }).first();
+  const opacity = () => dock.evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect.poll(opacity).toBeGreaterThan(0.9);
+  await page.mouse.move(600, 300);
+  await page.mouse.wheel(0, 1600);
+  await expect.poll(opacity).toBeLessThan(0.1);
+  await page.mouse.wheel(0, -500);
+  await expect.poll(opacity).toBeGreaterThan(0.9);
+});

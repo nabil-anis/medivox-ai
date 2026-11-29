@@ -92,6 +92,54 @@ export const MORE: Dest[] = [
   { href: "/report", key: "nav.report", icon: FileIcon, color: "#fcd34d" },
 ];
 
+/**
+ * Bottom navigation shows only when it is needed: near the top or the end of a
+ * page, when scrolling up, when the pointer reaches the bottom edge, or while
+ * it has keyboard focus. Scrolling down to read hides it.
+ */
+export function useAutoHide() {
+  const [visible, setVisible] = useState(true);
+  const focused = useRef(false);
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const atTop = y < 80;
+      const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+      const dy = y - lastY;
+      if (focused.current || atTop || atEnd) setVisible(true);
+      else if (dy > 6) setVisible(false);
+      else if (dy < -6) setVisible(true);
+      if (Math.abs(dy) > 6) lastY = y;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.clientY > window.innerHeight - 90) setVisible(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onMove);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  const focusProps = {
+    onFocusCapture: () => {
+      focused.current = true;
+      setVisible(true);
+    },
+    onBlurCapture: () => {
+      focused.current = false;
+    },
+  };
+  return { visible, focusProps };
+}
+
 export function isActive(pathname: string, href: string) {
   return href === "/"
     ? pathname === "/"
@@ -115,12 +163,12 @@ function DockItem({
     const r = ref.current?.getBoundingClientRect();
     return r ? x - (r.left + r.width / 2) : 999;
   });
-  const size = useSpring(useTransform(distance, [-140, 0, 140], [46, 70, 46]), {
+  const size = useSpring(useTransform(distance, [-120, 0, 120], [44, 60, 44]), {
     stiffness: 380,
     damping: 26,
     mass: 0.4,
   });
-  const lift = useTransform(size, [46, 70], [0, -10]);
+  const lift = useTransform(size, [44, 60], [0, -8]);
   return (
     <motion.div
       style={{ width: size, height: size, y: lift }}
@@ -140,7 +188,7 @@ function DockItem({
           color: active ? "#0b0b10" : d.color,
         }}
       >
-        <d.icon size={22} />
+        <d.icon size={19} />
       </Link>
       <span className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg bg-black/80 px-2.5 py-1 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
         {t(d.key)}
@@ -159,16 +207,18 @@ export function Dock({ onSearch }: { onSearch: () => void }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const mouseX = useMotionValue(Infinity);
+  const { visible, focusProps } = useAutoHide();
   return (
     <motion.nav
       aria-label={t("nav.main")}
-      className="no-print fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 md:block"
+      className="no-print fixed bottom-4 left-1/2 z-40 hidden -translate-x-1/2 md:block"
       initial={{ y: 120, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: 0.3, type: "spring", stiffness: 160, damping: 20 }}
+      animate={visible ? { y: 0, opacity: 1 } : { y: 110, opacity: 0 }}
+      transition={{ type: "spring", stiffness: 320, damping: 30 }}
+      {...focusProps}
     >
       <div
-        className="flex items-end gap-2.5 rounded-[26px] border border-white/10 bg-[rgb(14_14_22/0.72)] px-3 pb-2.5 pt-2.5 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8)] backdrop-blur-2xl"
+        className="flex items-end gap-2 rounded-[22px] border border-white/10 bg-[rgb(14_14_22/0.72)] px-2 pb-2 pt-2 shadow-[0_24px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur-2xl"
         onMouseMove={(e) => mouseX.set(e.clientX)}
         onMouseLeave={() => mouseX.set(Infinity)}
       >
@@ -181,16 +231,16 @@ export function Dock({ onSearch }: { onSearch: () => void }) {
           />
         ))}
         <span
-          className="mx-1 h-10 w-px self-center bg-white/15"
+          className="mx-0.5 h-8 w-px self-center bg-white/15"
           aria-hidden="true"
         />
         <button
           type="button"
           onClick={onSearch}
           aria-label={t("nav.search")}
-          className="flex h-[46px] items-center gap-2 self-end rounded-2xl border border-white/10 bg-white/[0.06] px-3 text-sm text-white/70 hover:text-white"
+          className="flex h-11 items-center gap-2 self-end rounded-2xl border border-white/10 bg-white/[0.06] px-3 text-sm text-white/70 hover:text-white"
         >
-          <SearchIcon size={18} />
+          <SearchIcon size={16} />
           <kbd className="mono rounded-md border border-white/15 px-1.5 py-0.5 text-[0.65rem]">
             ⌘K
           </kbd>
@@ -208,12 +258,17 @@ export function TabBar({ onMore }: { onMore: () => void }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const tabs = DESTS.filter((d) => TABS.includes(d.href));
+  const { visible, focusProps } = useAutoHide();
   return (
-    <nav
+    <motion.nav
       aria-label={t("nav.main")}
-      className="no-print fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-40 md:hidden"
+      className="no-print fixed inset-x-5 bottom-[max(env(safe-area-inset-bottom),0.6rem)] z-40 md:hidden"
+      initial={false}
+      animate={visible ? { y: 0, opacity: 1 } : { y: 110, opacity: 0 }}
+      transition={{ type: "spring", stiffness: 320, damping: 30 }}
+      {...focusProps}
     >
-      <div className="grid grid-cols-5 rounded-[28px] border border-white/10 bg-[rgb(14_14_22/0.78)] p-1.5 shadow-[0_20px_50px_-16px_rgb(0_0_0/0.8)] backdrop-blur-2xl">
+      <div className="grid grid-cols-5 rounded-[24px] border border-white/10 bg-[rgb(14_14_22/0.78)] p-1 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.8)] backdrop-blur-2xl">
         {tabs.map((d) => {
           const active = isActive(pathname, d.href);
           return (
@@ -222,7 +277,7 @@ export function TabBar({ onMore }: { onMore: () => void }) {
               href={d.href}
               data-tour={d.tour}
               aria-current={active ? "page" : undefined}
-              className="relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.68rem] font-medium"
+              className="relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[0.62rem] font-medium"
               style={{ color: active ? d.color : "rgb(255 255 255 / 0.6)" }}
             >
               {active && (
@@ -237,7 +292,7 @@ export function TabBar({ onMore }: { onMore: () => void }) {
                 animate={{ scale: active ? 1.12 : 1, y: active ? -1 : 0 }}
                 transition={{ type: "spring", stiffness: 500, damping: 26 }}
               >
-                <d.icon size={22} />
+                <d.icon size={19} />
               </motion.span>
               <span className="relative max-w-full truncate px-1">
                 {t(d.key)}
@@ -249,13 +304,13 @@ export function TabBar({ onMore }: { onMore: () => void }) {
           type="button"
           onClick={onMore}
           aria-label={t("nav.menu")}
-          className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.68rem] font-medium text-white/60"
+          className="flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[0.62rem] font-medium text-white/60"
         >
-          <DotsIcon size={22} />
+          <DotsIcon size={19} />
           <span>{t("nav.more")}</span>
         </button>
       </div>
-    </nav>
+    </motion.nav>
   );
 }
 
