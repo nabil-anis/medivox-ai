@@ -174,7 +174,9 @@ describe("security headers", () => {
   it("builds a strict CSP with the nonce and no unsafe-eval in production", () => {
     const csp = buildCsp("abc123", false);
     expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
-    expect(csp).not.toContain("unsafe-eval");
+    // JS eval stays blocked; only WebAssembly compilation (3D model decoder) is allowed.
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(csp).toContain("'wasm-unsafe-eval'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(buildCsp("x", true)).toContain("'unsafe-eval'");

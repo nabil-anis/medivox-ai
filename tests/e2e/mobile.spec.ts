@@ -5,11 +5,13 @@ for (const lang of ["en", "ur"] as const) {
     await page.context().addCookies([{ name: "medivox-lang", value: lang, url: "http://127.0.0.1:3100" }]);
     await page.setViewportSize({ width: 360, height: 740 });
     await open(page, "/");
+    // iOS-style tab bar at the bottom; "More" opens the searchable sheet.
     await page.getByRole("button", { name: lang === "en" ? "Open menu" : "مینو کھولیں" }).click();
-    const menu = page.getByRole("dialog");
-    await expect(menu).toBeVisible();
-    await menu.locator('a[href="/medicines"]').click();
-    await expect(menu).toHaveCount(0);
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await page.getByRole("navigation").last().locator('a[href="/medicines"]').click();
     await expect(page.getByTestId("medicine-checker")).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);

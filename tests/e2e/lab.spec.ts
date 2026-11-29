@@ -39,6 +39,19 @@ test("home: four tools, each with its own colour", async ({ page }) => {
   await expect(page.getByTestId("system-trace")).toHaveCount(0);
   const fills = await Promise.all(["row-noor", "row-medicines", "row-lab", "row-voice"].map((id) => page.getByTestId(id).evaluate((el) => getComputedStyle(el).backgroundImage)));
   expect(new Set(fills).size).toBe(4);
-  await page.getByTestId("row-lab").click();
+  // Command palette (Ctrl+K) jumps anywhere.
+  await page.keyboard.press("Control+k");
+  await page.getByRole("dialog").getByRole("textbox").fill("lab");
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/lab/);
+});
+
+test("tapping the logo opens the project sheet with the team and numbers", async ({ page }) => {
+  await open(page, "/");
+  await page.getByTestId("about-button").click();
+  const sheet = page.getByTestId("about-sheet");
+  await expect(sheet).toContainText("MediVox AI");
+  await expect(sheet).toContainText("Muhammad Nabil");
+  await expect(sheet).toContainText("F23CSC009");
+  await expect(sheet).toContainText("BodyParts3D");
 });

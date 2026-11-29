@@ -1,6 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Reveal, Tilt } from "../fx/Tilt";
 import {
@@ -156,99 +158,56 @@ export function NetworkGraph({
   );
 }
 
-/* ---------------- Body map ---------------- */
+/* ---------------- Body map: realistic 3D anatomy ---------------- */
 
-const ORGANS: Record<Organ, { x: number; y: number; r: number }> = {
-  brain: { x: 100, y: 34, r: 13 },
-  eyes: { x: 100, y: 50, r: 6 },
-  lungs: { x: 100, y: 118, r: 16 },
-  heart: { x: 110, y: 132, r: 9 },
-  liver: { x: 84, y: 160, r: 11 },
-  stomach: { x: 116, y: 164, r: 10 },
-  pancreas: { x: 100, y: 182, r: 7 },
-  kidneys: { x: 100, y: 200, r: 9 },
-  bladder: { x: 100, y: 240, r: 8 },
-  blood: { x: 60, y: 200, r: 7 },
-};
+const Anatomy3D = dynamic(() => import("./Anatomy3D"), { ssr: false, loading: () => <div className="h-full w-full animate-pulse rounded-2xl bg-subtle" /> });
 
 export function BodyMap({ findings }: { findings: Finding[] }) {
   const { t } = useI18n();
-  const worst = new Map<Organ, Severity>();
-  for (const f of findings)
-    for (const o of f.organs)
-      if (!worst.has(o) || RANK[f.severity] > RANK[worst.get(o)!])
-        worst.set(o, f.severity);
-  const list = [...worst.entries()].sort((a, b) => RANK[b[1]] - RANK[a[1]]);
+  const box = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(false);
+  const [picked, setPicked] = useState<Organ | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(!!e?.isIntersecting), { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const hot = useMemo(() => {
+    const m = new Map<Organ, Severity>();
+    for (const f of findings) for (const o of f.organs) if (!m.has(o) || RANK[f.severity] > RANK[m.get(o)!]) m.set(o, f.severity);
+    return m;
+  }, [findings]);
+  const list = [...hot.entries()].sort((a, b) => RANK[b[1]] - RANK[a[1]]);
   return (
-    <div className="grid grid-cols-[minmax(0,180px)_1fr] items-center gap-4">
-      <svg viewBox="0 0 200 400" className="w-full" aria-hidden="true">
-        <g fill="var(--subtle)" stroke="var(--border)" strokeWidth="1.5">
-          <circle cx="100" cy="40" r="26" />
-          <rect x="90" y="64" width="20" height="16" rx="6" />
-          <path d="M60 84 Q100 74 140 84 L150 190 Q148 232 132 262 L68 262 Q52 232 50 190 Z" />
-          <path d="M60 90 L34 190 L42 194 L68 120" />
-          <path d="M140 90 L166 190 L158 194 L132 120" />
-          <path d="M72 262 L66 386 L90 386 L98 270" />
-          <path d="M128 262 L134 386 L110 386 L102 270" />
-        </g>
-        {/* Blood: vessels along the arms */}
-        <path
-          d="M50 110 L40 186 M150 110 L160 186"
-          stroke={
-            worst.get("blood") ? SEV_COLOR[worst.get("blood")!] : "transparent"
-          }
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        {(Object.keys(ORGANS) as Organ[]).map((o) => {
-          const p = ORGANS[o];
-          const sev = worst.get(o);
-          return (
-            <g key={o}>
-              {sev === "severe" && (
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={p.r + 6}
-                  fill="none"
-                  stroke="var(--danger)"
-                  strokeWidth="1.5"
-                  className="ring-pulse"
-                  style={{ transformOrigin: `${p.x}px ${p.y}px` }}
-                />
-              )}
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={p.r}
-                fill={sev ? SEV_COLOR[sev] : "var(--card)"}
-                fillOpacity={sev ? 0.85 : 1}
-                stroke={sev ? SEV_COLOR[sev] : "var(--border)"}
-                strokeWidth="1.2"
-              />
-            </g>
-          );
-        })}
-      </svg>
-      <ul className="space-y-2 text-sm">
-        {list.length === 0 && (
-          <li className="text-muted">{t("lab.noFindings")}</li>
+    <div className="grid gap-6 md:grid-cols-[minmax(0,1.6fr)_1fr]">
+      <div ref={box} className="relative h-[520px] overflow-hidden rounded-2xl sm:h-[620px] bg-[radial-gradient(70%_60%_at_50%_40%,rgb(124_58_237/0.18),transparent_70%),#07070b]" data-testid="anatomy-3d">
+        {onScreen && <Anatomy3D hot={hot} active={onScreen} loadingLabel={t("lab.anatomyLoading")} onPick={setPicked} />}
+        <p className="pointer-events-none absolute bottom-2 start-3 end-3 text-[0.62rem] leading-snug text-white/45">{t("lab.anatomyCredit")}</p>
+      </div>
+      <div>
+        <p className="text-xs text-muted">{t("lab.anatomyHelp")}</p>
+        {picked && (
+          <p className="mt-3 rounded-xl bg-subtle px-3 py-2 text-sm">
+            <span className="font-semibold">{t(`lab.organ.${picked}`)}</span> · {hot.get(picked) ? t(`lab.sev.${hot.get(picked)!}`) : t("lab.sev.none")}
+          </p>
         )}
-        {list.map(([o, sev]) => (
-          <li
-            key={o}
-            className="flex items-center justify-between gap-3 border-b border-border pb-2"
-          >
-            <span className="font-medium">{t(`lab.organ.${o}`)}</span>
-            <span
-              className="mono text-xs uppercase"
-              style={{ color: SEV_COLOR[sev] }}
-            >
-              {t(`lab.sev.${sev}`)}
-            </span>
-          </li>
-        ))}
-      </ul>
+        <ul className="mt-3 space-y-2 text-sm">
+          {list.length === 0 && <li className="text-muted">{t("lab.noFindings")}</li>}
+          {list.map(([o, sev]) => (
+            <li key={o} className="flex items-center justify-between gap-3 border-b border-border pb-2">
+              <span className="flex items-center gap-2 font-medium">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEV_COLOR[sev] }} />
+                {t(`lab.organ.${o}`)}
+              </span>
+              <span className="mono text-xs uppercase" style={{ color: SEV_COLOR[sev] }}>
+                {t(`lab.sev.${sev}`)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

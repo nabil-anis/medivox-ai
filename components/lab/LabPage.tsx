@@ -347,6 +347,14 @@ function Lab({ initial }: { initial: string[] }) {
       {/* Visualisations */}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel
+          title={t("lab.body")}
+          help={t("lab.bodyHelp")}
+          tone="var(--tone-red)"
+          className="lg:col-span-2"
+        >
+          <BodyMap findings={result.findings} />
+        </Panel>
+        <Panel
           title={t("lab.network")}
           help={t("lab.networkHelp")}
           tone="var(--tone-purple)"
@@ -355,13 +363,6 @@ function Lab({ initial }: { initial: string[] }) {
             substances={result.substances}
             findings={result.findings}
           />
-        </Panel>
-        <Panel
-          title={t("lab.body")}
-          help={t("lab.bodyHelp")}
-          tone="var(--tone-red)"
-        >
-          <BodyMap findings={result.findings} />
         </Panel>
         <Panel
           title={t("lab.radar")}

@@ -7,7 +7,8 @@ test("pages send a strict nonce-based CSP, HSTS and other security headers", asy
   const nonce = /'nonce-([^']+)'/.exec(csp)?.[1];
   expect(nonce).toBeTruthy();
   expect(csp).toContain("'strict-dynamic'");
-  expect(csp).not.toContain("unsafe-eval");
+  expect(csp).not.toContain("'unsafe-eval'");
+  expect(csp).toContain("'wasm-unsafe-eval'");
   expect(csp).toContain("frame-ancestors 'none'");
   expect(h["strict-transport-security"]).toContain("max-age=63072000");
   expect(h["x-content-type-options"]).toBe("nosniff");

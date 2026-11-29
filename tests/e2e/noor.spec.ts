@@ -34,7 +34,7 @@ test("Noor is the home page hero and the other tools are one tap away", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("MediVox");
   await expect(page.getByRole("heading", { name: /Ask about any two medicines/ })).toBeVisible();
   await expect(page.getByTestId("noor-start")).toBeVisible();
-  await page.getByTestId("row-medicines").click();
+  await page.getByRole("navigation").first().locator('a[href="/medicines"]').click();
   await expect(page).toHaveURL(/\/medicines/);
   await expect(page.getByTestId("medicine-checker")).toBeVisible();
   await expect(page.getByTestId("footer")).toHaveText("Educational tool, not medical advice.");

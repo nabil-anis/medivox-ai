@@ -385,11 +385,9 @@ flowchart TB
 
 ## Visual language
 
-- **Obsidian by default**: dark theme first (#07070B, hairline borders, frosted glass nav, a soft violet light at the top of every page); light theme is a clean cool neutral (#F5F5F7), never cream. Accent is violet.
-- **Hero**: a dark studio stage in both themes (spotlights in violet, blue, pink and orange, a fine fading grid, a 1px gradient frame) under a real WebGL scene of glossy clear-coated capsules (react-three-fiber, code-generated studio lighting). Capsules float, turn toward the pointer, swell on hover and spin when clicked. The scene loads after first paint and stops rendering off screen.
-- **Four tool colours** as solid gradient cards with white text: violet Noor, red-magenta checker, blue-cyan lab, burnt-orange voice (all ≥ 4.5:1). The same colours outline the Lab panels and architecture layers.
-- **Type**: Fraunces display (soft axis), Plus Jakarta Sans text. Page headlines fade into violet, pink and orange; italic accents use the full gradient.
-- **Smoothness**: Lenis momentum scrolling on one requestAnimationFrame loop (runs at the display's refresh rate, e.g. 120 Hz); animation is transform and opacity only; no blend modes or animated filters.
-- **Depth and transitions**: cards tilt with glare and layered content; colour-portal transition when opening a tool; 3D page entrances; headline words spring up one by one; scroll reveals; flipping checker steps; a colour light trails the cursor.
-- **Easter eggs**: the Konami code or typing "medivox" makes capsules rain; typing "chai" brings a chai break with a real tip; five quick taps on the logo reveal Noor's secret.
-- Reduced motion turns all of this off; touch devices skip pointer effects.
+- **Obsidian by default** (#07070B, hairline borders, a soft violet light at the top); light theme is a cool neutral. Accent violet; four tool colours as solid gradient cards.
+- **Home is a scroll story**: a pinned stage where a real WebGL capsule (violet shell, glass half full of granules) splits open and reseals as you scroll, while four lines of the story rise and lift away; then a pinned horizontal gallery slides the four tools past. Reduced motion gets a static version.
+- **Navigation**: an iOS-style floating glass tab bar on phones (Home, Noor, Medicines, Lab, More); on desktop a magnifying dock (icons grow toward the cursor) plus a ⌘K command palette that searches every page and action. The top bar is slim: tapping the MediVox logo opens the project sheet (name, description, team, course, numbers, stack, credits).
+- **Real anatomy**: the Lab's "Where it hits" is a rotatable, zoomable 3D human (BodyParts3D) with translucent skin over skeleton, organs and vessels; organs at risk glow and pulse in their severity colour.
+- **Type**: Fraunces display, Plus Jakarta Sans text.
+- **Motion**: Lenis momentum scrolling at the display refresh rate; transform/opacity only; 3D tilt cards, colour-portal transitions, scroll-driven phases; Easter eggs (Konami / "medivox" pill rain, "chai", five taps on the capsule in the project sheet).

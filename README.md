@@ -88,3 +88,7 @@ docs/                     SRS, design diagrams, threat model, test plan, user st
 - PDF export uses the browser's print dialog ("Save as PDF"), which keeps Urdu text shaping correct.
 - Noor's speech understanding was tested with a mock Gemini, not with many real speakers; spoken Urdu/Arabic replies need an installed device voice or `GEMINI_TTS_MODEL`. Noor compares alternatives by label interactions only; it has no price or stock data.
 - Lighthouse scores depend on the device and network; see the test plan for the scores we measured.
+
+## Credits
+- Anatomy model: BodyParts3D © The Database Center for Life Science (CC BY 4.0), modified by open-anatomy-3d (CC BY 4.0); reduced for the web with `scripts/build-anatomy.mjs`. See `public/models/ATTRIBUTION.md`.
+- Drug labels: openFDA. AI: Google Gemini.

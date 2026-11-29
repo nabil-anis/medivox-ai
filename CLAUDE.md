@@ -21,7 +21,7 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 - See `docs/AGENT.md`.
 
 ## Design
-- Premium dark-first (obsidian; light = cool neutral, never cream), violet accent, a dark studio hero with a WebGL capsule scene (`components/fx/CapsuleScene.tsx`), solid gradient tool cards (violet Noor, red checker, blue lab, orange voice), Fraunces + Plus Jakarta Sans, Lenis smooth scroll, 3D tilt and portal transitions, Easter eggs (`components/fx`). Keep animation transform/opacity only and respect reduced motion. See `docs/DESIGN.md`.
+- Dark-first obsidian; home is a scroll story (`components/home`), iOS tab bar on phones, magnifying dock + ⌘K palette on desktop (`components/nav`), logo opens the project sheet. Real 3D anatomy in the Lab (`public/models/anatomy.glb`, built by `scripts/build-anatomy.mjs` from BodyParts3D; keep the credit visible). Keep animation transform/opacity only and respect reduced motion. See `docs/DESIGN.md`.
 
 ## Pharmacology engine
 - `lib/pharm`: curated knowledge base (`kb.ts`), deterministic explainable rules (`engine.ts`), dose clock with Ramadan mode (`schedule.ts`), reference benchmark (`benchmark.ts`). Runs on the device. Pages: `/lab`, `/evidence`.

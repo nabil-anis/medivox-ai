@@ -62,3 +62,6 @@ flowchart LR
 2. Configure Upstash on Vercel so rate limits are shared across instances.
 3. Have a pharmacist review the prompt rules and a native speaker review the Urdu text.
 4. Consider making encryption the default on shared family devices.
+
+## Content Security Policy: WebAssembly
+`script-src` includes `'wasm-unsafe-eval'` so three.js can compile its bundled meshopt decoder for the 3D anatomy model. This permits WebAssembly compilation only; JavaScript `eval` remains blocked (`'unsafe-eval'` is absent in production). The model is a static file served from our own origin.

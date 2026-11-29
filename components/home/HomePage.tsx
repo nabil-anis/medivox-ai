@@ -1,34 +1,104 @@
 "use client";
 
-import { motion } from "motion/react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { RULE_COUNT } from "@/lib/pharm/engine";
 import { useActiveProfile, useData } from "@/lib/store/store";
 import { detectTrends } from "@/lib/trends";
-import { SplitWords } from "../fx/Motion";
 import { PortalLink } from "../fx/PortalTransition";
 import { Reveal, Tilt } from "../fx/Tilt";
 import { NoorLive } from "../noor/NoorLive";
-import { CubeIcon, MicIcon, PillIcon, SparkIcon } from "../ui/icons";
+import { useReducedMotion } from "../ui/hooks";
+import { FlaskIcon, MicIcon, PillIcon, SparkIcon } from "../ui/icons";
 import { TrendAlertNote } from "../voice/TrendPanel";
 
-// WebGL loads after the page is interactive and only renders while on screen.
-const CapsuleScene = dynamic(() => import("../fx/CapsuleScene"), { ssr: false });
+const StoryScene = dynamic(() => import("./StoryScene"), { ssr: false });
 
 type Icon = (p: { size?: number; className?: string }) => React.ReactElement;
-type Tool = { from: string; to: string; tone: string; icon: Icon; title: MessageKey; state: MessageKey; text: MessageKey; bullets: MessageKey[]; cta: MessageKey; href: string; testid: string };
+type Tool = {
+  n: string;
+  from: string;
+  to: string;
+  icon: Icon;
+  title: MessageKey;
+  state: MessageKey;
+  text: MessageKey;
+  bullets: MessageKey[];
+  cta: MessageKey;
+  href: string;
+  testid: string;
+};
 
-/** The four tools, each a solid colour. All gradients keep white text above 4.5:1. */
 const TOOLS: Tool[] = [
-  { from: "#7c3aed", to: "#4338ca", tone: "#6d28d9", icon: SparkIcon, title: "h2.t.noorTitle", state: "h2.t.noorState", text: "h2.t.noorText", bullets: ["h2.t.noorB1", "h2.t.noorB2", "h2.t.noorB3"], cta: "h2.t.noorCta", href: "/assistant", testid: "row-noor" },
-  { from: "#dc2626", to: "#be185d", tone: "#c81e1e", icon: PillIcon, title: "h2.t.medTitle", state: "h2.t.medState", text: "h2.t.medText", bullets: ["h2.t.medB1", "h2.t.medB2", "h2.t.medB3"], cta: "h2.t.medCta", href: "/medicines", testid: "row-medicines" },
-  { from: "#1d4ed8", to: "#0e7490", tone: "#1d4ed8", icon: CubeIcon, title: "h2.t.labTitle", state: "h2.t.labState", text: "h2.t.labText", bullets: ["h2.t.labB1", "h2.t.labB2", "h2.t.labB3"], cta: "h2.t.labCta", href: "/lab", testid: "row-lab" },
-  { from: "#c2410c", to: "#9a3412", tone: "#b13a0a", icon: MicIcon, title: "h2.t.voiceTitle", state: "h2.t.voiceState", text: "h2.t.voiceText", bullets: ["h2.t.voiceB1", "h2.t.voiceB2", "h2.t.voiceB3"], cta: "h2.t.voiceCta", href: "/voice", testid: "row-voice" },
+  {
+    n: "01",
+    from: "#7c3aed",
+    to: "#4338ca",
+    icon: SparkIcon,
+    title: "h2.t.noorTitle",
+    state: "h2.t.noorState",
+    text: "h2.t.noorText",
+    bullets: ["h2.t.noorB1", "h2.t.noorB2", "h2.t.noorB3"],
+    cta: "h2.t.noorCta",
+    href: "/assistant",
+    testid: "row-noor",
+  },
+  {
+    n: "02",
+    from: "#dc2626",
+    to: "#be185d",
+    icon: PillIcon,
+    title: "h2.t.medTitle",
+    state: "h2.t.medState",
+    text: "h2.t.medText",
+    bullets: ["h2.t.medB1", "h2.t.medB2", "h2.t.medB3"],
+    cta: "h2.t.medCta",
+    href: "/medicines",
+    testid: "row-medicines",
+  },
+  {
+    n: "03",
+    from: "#1d4ed8",
+    to: "#0e7490",
+    icon: FlaskIcon,
+    title: "h2.t.labTitle",
+    state: "h2.t.labState",
+    text: "h2.t.labText",
+    bullets: ["h2.t.labB1", "h2.t.labB2", "h2.t.labB3"],
+    cta: "h2.t.labCta",
+    href: "/lab",
+    testid: "row-lab",
+  },
+  {
+    n: "04",
+    from: "#c2410c",
+    to: "#9a3412",
+    icon: MicIcon,
+    title: "h2.t.voiceTitle",
+    state: "h2.t.voiceState",
+    text: "h2.t.voiceText",
+    bullets: ["h2.t.voiceB1", "h2.t.voiceB2", "h2.t.voiceB3"],
+    cta: "h2.t.voiceCta",
+    href: "/voice",
+    testid: "row-voice",
+  },
 ];
+
+const PHASES = [
+  { title: "story.1.title", sub: "story.1.sub", range: [0, 0.2] },
+  { title: "story.2.title", sub: "story.2.sub", range: [0.24, 0.46] },
+  { title: "story.3.title", sub: "story.3.sub", range: [0.5, 0.7] },
+  { title: "story.4.title", sub: "story.4.sub", range: [0.74, 1] },
+] as const;
 
 function useOnScreen<T extends Element>() {
   const ref = useRef<T>(null);
@@ -36,64 +106,315 @@ function useOnScreen<T extends Element>() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(!!e?.isIntersecting), { rootMargin: "100px" });
+    const io = new IntersectionObserver(([e]) => setOn(!!e?.isIntersecting), {
+      rootMargin: "100px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
   return [ref, on] as const;
 }
 
-function Hero() {
+/** One line of the story: rises in, holds, then lifts away as you scroll. */
+function Phase({
+  progress,
+  range,
+  first,
+  title,
+  sub,
+  children,
+}: {
+  progress: MotionValue<number>;
+  range: readonly [number, number];
+  first: boolean;
+  title: string;
+  sub: string;
+  children?: React.ReactNode;
+}) {
+  const [a, b] = range;
+  // The first line of the story is the page's main heading.
+  const Heading = first ? "h1" : "h2";
+  const opacity = useTransform(
+    progress,
+    first ? [a, b - 0.06, b] : [a - 0.04, a + 0.04, b - 0.05, b],
+    first ? [1, 1, 0] : [0, 1, 1, b >= 1 ? 1 : 0],
+  );
+  const y = useTransform(
+    progress,
+    first ? [a, b] : [a - 0.04, a + 0.04, b - 0.05, b],
+    first ? [0, -60] : [70, 0, 0, b >= 1 ? 0 : -70],
+  );
+  const rotateX = useTransform(
+    progress,
+    first ? [a, b] : [a - 0.04, a + 0.04],
+    first ? [0, 30] : [-40, 0],
+  );
+  return (
+    <motion.div
+      className="absolute inset-x-0 bottom-[14%] px-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-16 lg:max-w-[52%]"
+      style={{ opacity, y, rotateX, transformPerspective: 900 }}
+    >
+      <Heading className={`display ${first ? "text-[4.4rem] sm:text-[8.5rem]" : "text-[2.7rem] sm:text-[5rem]"} leading-[0.92] text-white`}
+      >
+        {title}
+      </Heading>
+      <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/70 sm:text-xl">
+        {sub}
+      </p>
+      {children}
+    </motion.div>
+  );
+}
+
+/** Home part 1: a pinned stage. Scrolling opens the capsule and tells the story. */
+function Story() {
   const { t } = useI18n();
-  const [ref, onScreen] = useOnScreen<HTMLElement>();
+  const reduced = useReducedMotion();
+  const track = useRef<HTMLElement>(null);
+  const [stageRef, onScreen] = useOnScreen<HTMLDivElement>();
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ["start start", "end end"],
+  });
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.4,
+  });
+  const bar = useTransform(progress, [0, 1], ["0%", "100%"]);
+  const hint = useTransform(progress, [0, 0.06], [1, 0]);
   const [webgl, setWebgl] = useState(false);
   useEffect(() => {
-    // Start WebGL after first paint so the headline appears instantly.
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(() => setWebgl(true), { timeout: 900 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(() => setWebgl(true), 300);
+    const id = setTimeout(() => setWebgl(true), 250);
     return () => clearTimeout(id);
   }, []);
+
   return (
-    <section ref={ref} className="hero-stage relative mt-2 overflow-hidden rounded-[36px] text-white" aria-labelledby="hero-title">
-      <span className="hero-frame" aria-hidden="true" />
-      {webgl && (
-        <motion.div className="absolute inset-0 z-0" aria-hidden="true" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}>
-          <CapsuleScene active={onScreen} />
-        </motion.div>
-      )}
-      <div className="pointer-events-none relative z-10 grid min-h-[720px] items-start gap-6 p-7 sm:p-12 lg:min-h-[640px] lg:grid-cols-[1fr_1.1fr] lg:items-center">
-        <div className="pointer-events-auto relative z-10">
+    <section
+      ref={track}
+      className={reduced ? "" : "h-[420vh]"}
+      aria-label="MediVox"
+    >
+      <div
+        ref={stageRef}
+        className={`${reduced ? "relative h-[100svh]" : "sticky top-0 h-[100svh]"} overflow-hidden`}
+      >
+        <div className="hero-stage absolute inset-x-2 bottom-2 top-[4.6rem] overflow-hidden rounded-[36px] sm:inset-x-4 sm:top-[5.5rem]">
+          <span className="hero-frame" aria-hidden="true" />
+          {webgl && (
+            <motion.div
+              className="absolute inset-0"
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
+            >
+              <StoryScene progress={progress} active={onScreen} />
+            </motion.div>
+          )}
+          <div className="pointer-events-none absolute inset-0 z-10">
+            {PHASES.map((ph, i) => (
+              <Phase
+                key={ph.title}
+                progress={reduced ? scrollYProgress : progress}
+                range={ph.range}
+                first={i === 0}
+                title={t(ph.title)}
+                sub={t(ph.sub)}
+              >
+                {i === 3 && (
+                  <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
+                    <PortalLink
+                      href="/assistant"
+                      tone="#7c3aed"
+                      className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-semibold text-[#0b0b10] shadow-[0_18px_40px_-12px_rgb(124_58_237/0.7)] transition-transform hover:-translate-y-0.5"
+                    >
+                      {t("hero.cta.noor")}
+                    </PortalLink>
+                    <PortalLink
+                      href="/lab"
+                      tone="#1d4ed8"
+                      className="inline-flex min-h-12 items-center rounded-full border border-white/15 bg-white/[0.06] px-6 font-semibold text-white transition-transform hover:-translate-y-0.5"
+                    >
+                      {t("hero.cta.lab")}
+                    </PortalLink>
+                  </div>
+                )}
+              </Phase>
+            ))}
+          </div>
+          {/* Scroll progress along the top edge, and a hint to start. */}
+          <motion.div
+            className="absolute inset-x-0 top-0 z-20 h-[3px] origin-left bg-gradient-to-r from-violet-400 via-pink-400 to-orange-400"
+            style={{ width: bar }}
+            aria-hidden="true"
+          />
           <motion.p
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-sm font-medium text-white/85"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 160, damping: 18 }}
+            className="absolute bottom-6 start-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-white/55 rtl:translate-x-1/2"
+            style={{ opacity: hint }}
           >
-            <span className="relative flex h-2 w-2">
-              <span className="ring-pulse absolute inset-0 rounded-full bg-[#a78bfa]" />
-              <span className="relative h-2 w-2 rounded-full bg-[#a78bfa]" />
-            </span>
-            {t("hero.badge")}
+            {t("story.scroll")}
+            <motion.span
+              className="block h-8 w-px bg-white/40"
+              animate={{ scaleY: [0.3, 1, 0.3], originY: 0 }}
+              transition={{ duration: 1.6, repeat: Infinity }}
+            />
           </motion.p>
-          <h1 id="hero-title" className="display plain mt-6 text-[4.2rem] leading-[0.9] text-white sm:text-[7rem]">
-            <SplitWords text={t("h2.title")} delay={0.1} />
-          </h1>
-          <motion.p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70 sm:text-xl" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, type: "spring", stiffness: 120, damping: 20 }}>
-            {t("h2.sub")}
-          </motion.p>
-          <motion.div className="mt-8 flex flex-wrap gap-3" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, type: "spring", stiffness: 120, damping: 20 }}>
-            <PortalLink href="/assistant" tone="#7c3aed" className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-semibold text-[#0b0b10] shadow-[0_0_0_1px_rgb(255_255_255/0.2),0_18px_40px_-12px_rgb(124_58_237/0.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
-              {t("hero.cta.noor")}
-            </PortalLink>
-            <PortalLink href="/lab" tone="#1d4ed8" className="inline-flex min-h-12 items-center rounded-full border border-white/15 bg-white/[0.06] px-6 font-semibold text-white transition-transform hover:-translate-y-0.5 hover:bg-white/10 active:translate-y-0.5">
-              {t("hero.cta.lab")}
-            </PortalLink>
-          </motion.div>
-          <p className="mt-6 hidden text-sm text-white/45 lg:block">{t("hero.hint")}</p>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function ToolCard({
+  tool,
+  params,
+}: {
+  tool: Tool;
+  params: Record<string, string>;
+}) {
+  const { t } = useI18n();
+  return (
+    <Tilt className="h-full rounded-[32px]" max={10}>
+      <PortalLink
+        href={tool.href}
+        tone={tool.from}
+        data-testid={tool.testid}
+        className="tool-card group preserve-3d relative flex h-full flex-col overflow-hidden rounded-[32px] p-7 sm:p-9"
+        style={{ "--from": tool.from, "--to": tool.to } as React.CSSProperties}
+      >
+        <span
+          className="sheen pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        />
+        <span
+          className="depth-1 pointer-events-none absolute -end-6 -top-10 font-serif text-[11rem] leading-none text-white/10"
+          aria-hidden="true"
+        >
+          {tool.n}
+        </span>
+        <span className="depth-3 flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/20 shadow-[0_14px_28px_-10px_rgb(0_0_0/0.45)] ring-1 ring-white/30">
+          <tool.icon size={30} />
+        </span>
+        <span className="depth-2 mt-8 font-serif text-[2.6rem] leading-[1.02] sm:text-[3.2rem]">
+          {t(tool.title)}
+        </span>
+        <span className="depth-1 mt-2 text-sm font-semibold text-white/90">
+          {t(tool.state, params)}
+        </span>
+        <span className="depth-1 mt-4 max-w-md text-[1.02rem] leading-relaxed text-white/85">
+          {t(tool.text, params)}
+        </span>
+        <ul className="depth-1 mt-6 flex flex-wrap gap-2 text-sm">
+          {tool.bullets.map((b) => (
+            <li
+              key={b}
+              className="rounded-full bg-white/15 px-3 py-1.5 ring-1 ring-white/20"
+            >
+              {t(b)}
+            </li>
+          ))}
+        </ul>
+        <span
+          className="depth-2 mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold"
+          style={{ color: tool.to }}
+        >
+          {t(tool.cta)}{" "}
+          <span className="inline-block transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">
+            →
+          </span>
+        </span>
+      </PortalLink>
+    </Tilt>
+  );
+}
+
+/** Home part 2: the four tools slide sideways while you scroll down. */
+function Gallery() {
+  const { t, lang } = useI18n();
+  const reduced = useReducedMotion();
+  const track = useRef<HTMLElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ["start start", "end end"],
+  });
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 28,
+    mass: 0.4,
+  });
+  const x = useTransform(
+    smooth,
+    [0.05, 0.95],
+    [0, lang === "ur" ? shift : -shift],
+  );
+  const params = { rules: String(RULE_COUNT) };
+  useEffect(() => {
+    const measure = () =>
+      setShift(
+        Math.max(0, (row.current?.scrollWidth ?? 0) - window.innerWidth + 48),
+      );
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  if (reduced)
+    return (
+      <section className="mx-auto max-w-7xl px-4 py-16">
+        <h2 className="display text-[2.6rem]">{t("gallery.title")}</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {TOOLS.map((tool) => (
+            <div key={tool.href} className="min-h-[460px]">
+              <ToolCard tool={tool} params={params} />
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+
+  return (
+    <section
+      ref={track}
+      className="relative h-[340vh]"
+      aria-labelledby="gallery-title"
+    >
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+          <h2
+            id="gallery-title"
+            className="display text-[2.6rem] sm:text-[4.2rem]"
+          >
+            {t("gallery.title")}
+          </h2>
+          <p className="mt-2 text-muted">{t("gallery.sub")}</p>
+        </div>
+        <motion.div
+          ref={row}
+          style={{ x }}
+          className="mt-8 flex gap-6 px-5 sm:px-8"
+        >
+          {TOOLS.map((tool, i) => (
+            <motion.div
+              key={tool.href}
+              className="h-[min(62vh,560px)] w-[86vw] shrink-0 sm:w-[560px]"
+              initial={{ opacity: 0, y: 80, rotateY: -25 }}
+              whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{
+                delay: i * 0.08,
+                type: "spring",
+                stiffness: 100,
+                damping: 18,
+              }}
+              style={{ transformPerspective: 1200 }}
+            >
+              <ToolCard tool={tool} params={params} />
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </section>
   );
@@ -103,74 +424,26 @@ export function HomePage() {
   const { t } = useI18n();
   const profile = useActiveProfile();
   const { settings } = useData();
-  const alerts = settings.trendAlerts ? detectTrends(profile.voiceSessions) : [];
-  const params = { rules: String(RULE_COUNT) };
+  const alerts = settings.trendAlerts
+    ? detectTrends(profile.voiceSessions)
+    : [];
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-3 pb-16 sm:px-6">
+    <div className="-mt-20 w-full sm:-mt-24">
+      <Story />
       {alerts.length > 0 && (
-        <div className="mx-auto mb-4 max-w-3xl">
+        <div className="mx-auto mt-6 max-w-3xl px-4">
           <TrendAlertNote alerts={alerts} />
         </div>
       )}
-
-      <Hero />
-
-      <Reveal className="mt-16">
-        <h2 className="display text-[2.4rem] sm:text-[3.4rem]">{t("h2.tools")}</h2>
-        <div className="spectrum mt-4 w-24" aria-hidden="true" />
-      </Reveal>
-
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {TOOLS.map((tool, i) => (
-          <motion.li
-            key={tool.href}
-            initial={{ opacity: 0, y: 80, rotateX: 30 }}
-            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ delay: i * 0.08, type: "spring", stiffness: 110, damping: 16 }}
-            style={{ transformPerspective: 1000 }}
-          >
-            <Tilt className="h-full rounded-[28px]" max={12}>
-              <PortalLink
-                href={tool.href}
-                tone={tool.from}
-                data-testid={tool.testid}
-                className="tool-card group preserve-3d relative flex h-full min-h-[380px] flex-col overflow-hidden rounded-[28px] p-6"
-                style={{ "--from": tool.from, "--to": tool.to, "--tone": tool.tone } as React.CSSProperties}
-              >
-                <span className="sheen pointer-events-none absolute inset-0" aria-hidden="true" />
-                <span className="depth-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 shadow-[0_14px_28px_-10px_rgb(0_0_0/0.45)] ring-1 ring-white/30">
-                  <tool.icon size={26} />
-                </span>
-                <span className="depth-2 mt-6 font-serif text-[2rem] leading-tight">{t(tool.title)}</span>
-                <span className="depth-1 mt-1 text-sm font-semibold text-white/90">{t(tool.state, params)}</span>
-                <span className="depth-1 mt-3 text-sm leading-relaxed text-white/85">{t(tool.text, params)}</span>
-                <ul className="depth-1 mt-4 space-y-1.5 text-sm">
-                  {tool.bullets.map((b) => (
-                    <li key={b} className="flex gap-2">
-                      <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
-                      {t(b)}
-                    </li>
-                  ))}
-                </ul>
-                <span className="depth-2 mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold" style={{ color: tool.to }}>
-                  {t(tool.cta)} <span className="inline-block transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">→</span>
-                </span>
-              </PortalLink>
-            </Tilt>
-          </motion.li>
-        ))}
-      </ul>
-
-      <Reveal className="mt-24 pt-4">
-        <section aria-label={t("h2.noorSection")}>
-          <NoorLive variant="hero" />
-        </section>
-      </Reveal>
-      <Link href="/evidence" className="sr-only">
-        {t("nav.evidence")}
-      </Link>
+      <Gallery />
+      <div className="mx-auto max-w-7xl px-3 pb-10 sm:px-6">
+        <Reveal className="pt-12">
+          <section aria-label={t("h2.noorSection")}>
+            <NoorLive variant="hero" />
+          </section>
+        </Reveal>
+      </div>
     </div>
   );
 }
