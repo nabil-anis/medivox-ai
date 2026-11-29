@@ -385,7 +385,8 @@ flowchart TB
 
 ## Visual language
 
-- **Energy first**: the home hero is a living gradient (indigo, violet, magenta, orange, with drifting blue, pink and cyan light) under a real WebGL scene of glossy clear-coated capsules (react-three-fiber, code-generated studio lighting). Capsules float, turn toward the pointer, swell on hover and spin when clicked. The scene loads after first paint and stops rendering off screen.
+- **Obsidian by default**: dark theme first (#07070B, hairline borders, frosted glass nav, a soft violet light at the top of every page); light theme is a clean cool neutral (#F5F5F7), never cream. Accent is violet.
+- **Hero**: a dark studio stage in both themes (spotlights in violet, blue, pink and orange, a fine fading grid, a 1px gradient frame) under a real WebGL scene of glossy clear-coated capsules (react-three-fiber, code-generated studio lighting). Capsules float, turn toward the pointer, swell on hover and spin when clicked. The scene loads after first paint and stops rendering off screen.
 - **Four tool colours** as solid gradient cards with white text: violet Noor, red-magenta checker, blue-cyan lab, burnt-orange voice (all ≥ 4.5:1). The same colours outline the Lab panels and architecture layers.
 - **Type**: Fraunces display (soft axis), Plus Jakarta Sans text. Page headlines fade into violet, pink and orange; italic accents use the full gradient.
 - **Smoothness**: Lenis momentum scrolling on one requestAnimationFrame loop (runs at the display's refresh rate, e.g. 120 Hz); animation is transform and opacity only; no blend modes or animated filters.

@@ -57,11 +57,8 @@ function Hero() {
     return () => clearTimeout(id);
   }, []);
   return (
-    <section ref={ref} className="hero-vivid hero-grain relative mt-2 overflow-hidden rounded-[40px] text-white" aria-labelledby="hero-title">
-      <span className="blob blob-a" />
-      <span className="blob blob-b" />
-      <span className="blob blob-c" />
-      <span className="blob blob-d" />
+    <section ref={ref} className="hero-stage relative mt-2 overflow-hidden rounded-[36px] text-white" aria-labelledby="hero-title">
+      <span className="hero-frame" aria-hidden="true" />
       {webgl && (
         <motion.div className="absolute inset-0 z-0" aria-hidden="true" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}>
           <CapsuleScene active={onScreen} />
@@ -70,32 +67,32 @@ function Hero() {
       <div className="pointer-events-none relative z-10 grid min-h-[720px] items-start gap-6 p-7 sm:p-12 lg:min-h-[640px] lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div className="pointer-events-auto relative z-10">
           <motion.p
-            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-sm font-medium text-white/85"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 160, damping: 18 }}
           >
             <span className="relative flex h-2 w-2">
-              <span className="ring-pulse absolute inset-0 rounded-full bg-white" />
-              <span className="relative h-2 w-2 rounded-full bg-white" />
+              <span className="ring-pulse absolute inset-0 rounded-full bg-[#a78bfa]" />
+              <span className="relative h-2 w-2 rounded-full bg-[#a78bfa]" />
             </span>
             {t("hero.badge")}
           </motion.p>
-          <h1 id="hero-title" className="display plain mt-6 text-[4.2rem] leading-[0.9] sm:text-[7rem]">
+          <h1 id="hero-title" className="display plain mt-6 text-[4.2rem] leading-[0.9] text-white sm:text-[7rem]">
             <SplitWords text={t("h2.title")} delay={0.1} />
           </h1>
-          <motion.p className="mt-6 max-w-lg text-lg leading-relaxed text-white/85 sm:text-xl" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, type: "spring", stiffness: 120, damping: 20 }}>
+          <motion.p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70 sm:text-xl" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, type: "spring", stiffness: 120, damping: 20 }}>
             {t("h2.sub")}
           </motion.p>
           <motion.div className="mt-8 flex flex-wrap gap-3" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, type: "spring", stiffness: 120, damping: 20 }}>
-            <PortalLink href="/assistant" tone="#7c3aed" className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-semibold text-[#3b0764] shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
+            <PortalLink href="/assistant" tone="#7c3aed" className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-semibold text-[#0b0b10] shadow-[0_0_0_1px_rgb(255_255_255/0.2),0_18px_40px_-12px_rgb(124_58_237/0.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
               {t("hero.cta.noor")}
             </PortalLink>
-            <PortalLink href="/lab" tone="#1d4ed8" className="inline-flex min-h-12 items-center rounded-full border border-white/40 bg-white/10 px-6 font-semibold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
+            <PortalLink href="/lab" tone="#1d4ed8" className="inline-flex min-h-12 items-center rounded-full border border-white/15 bg-white/[0.06] px-6 font-semibold text-white transition-transform hover:-translate-y-0.5 hover:bg-white/10 active:translate-y-0.5">
               {t("hero.cta.lab")}
             </PortalLink>
           </motion.div>
-          <p className="mt-6 hidden text-sm text-white/60 lg:block">{t("hero.hint")}</p>
+          <p className="mt-6 hidden text-sm text-white/45 lg:block">{t("hero.hint")}</p>
         </div>
       </div>
     </section>

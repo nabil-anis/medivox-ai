@@ -27,13 +27,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F1EEE6" },
-    { media: "(prefers-color-scheme: dark)", color: "#12110E" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F5F7" },
+    { media: "(prefers-color-scheme: dark)", color: "#07070B" },
   ],
 };
 
 // Sets the theme before first paint so there is no flash of the wrong colours.
-const themeScript = `(function(){try{var t=localStorage.getItem('medivox.theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('medivox.theme');if(t!=='light'&&t!=='dark'){t='dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})();`;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // The proxy sets a fresh nonce per request for the Content Security Policy.
