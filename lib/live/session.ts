@@ -113,7 +113,7 @@ export class LiveConversation {
       body: JSON.stringify(opts),
     }).then(async (r) => {
       if (!r.ok) throw Object.assign(new Error("token"), { code: "token" as const });
-      return (await r.json()) as { token: string; model: string };
+      return (await r.json()) as { token: string; model: string; baseUrl?: string };
     });
     const sdkP = import("@google/genai");
 
@@ -125,7 +125,7 @@ export class LiveConversation {
       return;
     }
 
-    let token: { token: string; model: string };
+    let token: { token: string; model: string; baseUrl?: string };
     let sdk: typeof import("@google/genai");
     try {
       [token, sdk] = await Promise.all([tokenP, sdkP]);
@@ -139,7 +139,7 @@ export class LiveConversation {
     this.outAnalyser.connect(this.outCtx.destination);
 
     try {
-      const ai = new sdk.GoogleGenAI({ apiKey: token.token, httpOptions: { apiVersion: "v1alpha" } });
+      const ai = new sdk.GoogleGenAI({ apiKey: token.token, httpOptions: { apiVersion: "v1alpha", ...(token.baseUrl ? { baseUrl: token.baseUrl } : {}) } });
       this.session = await ai.live.connect({
         model: token.model,
         config: { responseModalities: [sdk.Modality.AUDIO] },

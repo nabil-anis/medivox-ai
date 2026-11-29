@@ -15,7 +15,7 @@ export function ReportPage() {
   const [generatedAt] = useState(() => Date.now());
   const sessions = [...p.voiceSessions].sort((a, b) => b.createdAt - a.createdAt);
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
+    <div className="print:overflow-visible">
       <article className="mx-auto w-full max-w-[800px] px-4 py-6 sm:px-6 print:max-w-none print:p-0" data-testid="report">
         <div className="no-print mb-4 flex justify-end">
           <button type="button" onClick={() => window.print()} className="btn-primary flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium">

@@ -1,6 +1,6 @@
 /* MediVox AI service worker: caches the app shell so the app opens without internet.
    API calls (Gemini, openFDA) are never cached; the app queues them while offline. */
-const VERSION = "medivox-shell-v2";
+const VERSION = "medivox-shell-v3";
 const PAGES = ["/", "/assistant", "/medicines", "/voice", "/how-it-works", "/profiles", "/settings", "/privacy", "/report", "/offline"];
 const STATIC = ["/manifest.webmanifest", "/recorder-worklet.js", "/icons/icon-192.png", "/icons/icon-512.png", "/favicon.ico"];
 

@@ -1,7 +1,10 @@
 import { expect, open, test, unexpected } from "./fixtures";
 
-test("guided tour on first visit, replayable from Settings", async ({ page, consoleErrors }) => {
+test("guided tour never covers the page by itself; it opens on request from Settings or the footer", async ({ page, consoleErrors }) => {
   await page.goto("/");
+  await expect(page.getByTestId("noor-start")).toBeVisible();
+  await expect(page.getByTestId("tour")).toHaveCount(0);
+  await page.getByRole("button", { name: "Take the tour" }).click();
   const tour = page.getByTestId("tour");
   await expect(tour).toContainText("Welcome to MediVox AI");
   for (let i = 0; i < 6; i++) await page.getByTestId("tour-next").click();
@@ -20,12 +23,11 @@ test("guided tour on first visit, replayable from Settings", async ({ page, cons
 test("demo mode adds a clearly marked sample profile with a trend alert", async ({ page }) => {
   await open(page, "/settings");
   await page.getByTestId("demo-add").click();
-  await expect(page.getByTestId("profile-switcher").first()).toContainText("Sample: Ayesha");
+  await expect(page.getByTestId("profile-switcher").first()).toHaveAccessibleName(new RegExp("Sample: Ayesha"));
   await page.goto("/");
   await expect(page.getByTestId("trend-alert")).toContainText("Your jitter has moved away");
   await expect(page.getByTestId("trend-alert")).toContainText("This is not a diagnosis");
   await page.goto("/medicines");
-  await page.getByTestId("medicine-checker").getByRole("button", { name: "Close Medicine Checker" }).click();
   await expect(page.getByText("Sample result for demonstration. Not a real label lookup.")).toBeVisible();
   await expect(page.getByTestId("severe-support")).toBeVisible();
   await page.goto("/voice");

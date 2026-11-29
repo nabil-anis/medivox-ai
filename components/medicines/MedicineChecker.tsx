@@ -16,7 +16,7 @@ import { SAMPLE_MEDICINES } from "@/lib/demo";
 import { StatusStage } from "../three/StatusStage";
 import { ErrorNote } from "../ui/ErrorNote";
 import { ResultSkeleton } from "../ui/Skeleton";
-import { AlertIcon, CameraIcon, CheckIcon, CloseIcon, PillIcon, PlusIcon, SparkIcon } from "../ui/icons";
+import { AlertIcon, CameraIcon, CheckIcon, CloseIcon, PlusIcon, SparkIcon } from "../ui/icons";
 
 type Phase =
   | { name: "input"; error?: ErrorCode | "photoNone" | "photoTooBig" }
@@ -27,7 +27,7 @@ type Phase =
 const NAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} .,'()/+%-]*$/u;
 const INGREDIENT_RE = /^[\p{L}\p{N}][\p{L}\p{N} .,'()/-]*$/u;
 
-export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId: string) => void; onCancel: () => void }) {
+export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId: string) => void; onCancel?: () => void }) {
   const { t, lang } = useI18n();
   const profile = useActiveProfile();
   const [phase, setPhase] = useState<Phase>({ name: "input" });
@@ -156,30 +156,30 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
   const usual = profile.medicines.filter((m) => !names.some((n) => n.toLowerCase() === m.toLowerCase()));
   const inputErrorText =
     phase.name === "input" && phase.error ? (phase.error === "photoNone" ? t("med.photoNone") : phase.error === "photoTooBig" ? t("med.photoTooBig") : t(`err.${phase.error}`)) : null;
-  const btn = "flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm";
+  const btn = "flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[0.95rem]";
 
   return (
-    <section className="glass rounded-3xl p-5 sm:p-6" aria-labelledby="med-heading" data-testid="medicine-checker">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent-ink">
-            <PillIcon />
-          </span>
-          <h2 id="med-heading" ref={headingRef} tabIndex={-1} className="font-serif text-xl font-semibold outline-none">
-            {t("med.title")}
-          </h2>
+    <section className="w-full" aria-labelledby="med-heading" data-testid="medicine-checker">
+      <div className="mb-8 flex items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">{t("med.eyebrow")}</p>
+          <h1 id="med-heading" ref={headingRef} tabIndex={-1} className="display mt-3 text-[2.4rem] outline-none sm:text-[3.4rem]">
+            {t("med.bigTitle")}
+          </h1>
         </div>
-        <button type="button" onClick={onCancel} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-text" aria-label={t("med.close")}>
-          <CloseIcon />
-        </button>
+        {onCancel && (
+          <button type="button" onClick={onCancel} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle hover:text-text" aria-label={t("med.close")}>
+            <CloseIcon />
+          </button>
+        )}
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={phase.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
           {phase.name === "input" && (
-            <div className="space-y-4">
-              <p className="text-[0.95rem]">{t("med.intro", { min: LIMITS.minMedicines, max: LIMITS.maxMedicines })}</p>
-              <div className="rounded-xl border border-border bg-bg p-2 focus-within:border-accent">
+            <div className="space-y-6">
+              <p className="max-w-xl text-lg leading-relaxed text-muted">{t("med.intro", { min: LIMITS.minMedicines, max: LIMITS.maxMedicines })}</p>
+              <div className="border-b-2 border-text/80 py-2 transition-colors focus-within:border-accent">
                 <ul className="flex flex-wrap gap-1.5" aria-label={t("chat.medicines")}>
                   <AnimatePresence initial={false}>
                     {names.map((n) => (
@@ -189,7 +189,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className="flex items-center gap-1 rounded-full bg-accent/15 py-0.5 pe-0.5 ps-3 text-sm"
+                        className="flex items-center gap-1 rounded-full bg-subtle py-1 pe-0.5 ps-4 text-base font-medium"
                         data-testid="medicine-chip"
                       >
                         <span className="latin">{n}</span>
@@ -213,7 +213,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
                       onKeyDown={onDraftKey}
                       maxLength={LIMITS.medicineNameChars + 5}
                       placeholder={names.length ? t("med.placeholderMore") : t("med.placeholder")}
-                      className="min-h-11 w-full bg-transparent px-2 text-sm outline-none placeholder:text-muted"
+                      className="min-h-12 w-full bg-transparent px-1 text-xl outline-none placeholder:text-muted/70"
                       aria-describedby="medicine-input-help"
                       aria-invalid={!!inputError || undefined}
                       disabled={names.length >= LIMITS.maxMedicines}
@@ -232,7 +232,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
                   <p className="mb-1.5 text-xs text-muted">{t("med.fromProfile", { name: profile.name })}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {usual.map((m) => (
-                      <button key={m} type="button" onClick={() => addName(m)} className="flex min-h-11 items-center gap-1 rounded-full border border-dashed border-border px-3 text-sm hover:border-accent">
+                      <button key={m} type="button" onClick={() => addName(m)} className="flex min-h-11 items-center gap-1 rounded-full border border-dashed border-border px-4 text-sm hover:bg-subtle">
                         <PlusIcon size={14} /> <span className="latin">{m}</span>
                       </button>
                     ))}
@@ -243,12 +243,12 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
               {inputErrorText && <ErrorNote message={inputErrorText} testId="medicine-error" />}
 
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border border-border hover:border-accent`} data-testid="photo-button">
+                <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border border-border hover:bg-subtle`} data-testid="photo-button">
                   <CameraIcon size={17} /> {t("med.photo")}
                 </button>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" tabIndex={-1} aria-label={t("med.photo")} onChange={(e) => void onPhoto(e.target.files?.[0])} data-testid="photo-input" />
                 {names.length === 0 && (
-                  <button type="button" onClick={() => setNames(SAMPLE_MEDICINES.slice(0, 3))} className={`${btn} border border-border hover:border-accent`}>
+                  <button type="button" onClick={() => setNames(SAMPLE_MEDICINES.slice(0, 3))} className={`${btn} border border-border hover:bg-subtle`}>
                     <SparkIcon size={16} /> {t("med.trySample")}
                   </button>
                 )}
@@ -259,7 +259,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
                 type="button"
                 onClick={() => void resolve()}
                 disabled={names.length + (draft.trim() ? 1 : 0) < LIMITS.minMedicines}
-                className={`btn-primary ${btn} w-full font-medium disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto`}
+                className={`btn-primary ${btn} w-full font-semibold disabled:cursor-not-allowed sm:w-auto`}
                 data-testid="find-ingredients"
               >
                 {t("med.findIngredients")}
@@ -276,11 +276,11 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
           )}
 
           {phase.name === "confirm" && (
-            <div className="space-y-4">
+            <div className="space-y-6">
               <p className={`text-[0.95rem] ${phase.offline ? "rounded-xl border border-warn/50 bg-warn/10 p-3" : ""}`} role={phase.offline ? "status" : undefined}>
                 {phase.offline ? t("med.offlineConfirm") : t("med.confirmIntro")}
               </p>
-              <ul className="space-y-3">
+              <ul className="space-y-0 border-t border-border">
                 {resolved.map((m, idx) => (
                   <ConfirmRow
                     key={m.input}
@@ -298,12 +298,12 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
                   type="button"
                   onClick={() => void check()}
                   disabled={!ready}
-                  className={`btn-primary ${btn} font-medium disabled:cursor-not-allowed disabled:opacity-40`}
+                  className={`btn-primary ${btn} font-semibold disabled:cursor-not-allowed`}
                   data-testid="confirm-ingredients"
                 >
                   <CheckIcon size={16} /> {phase.offline ? t("med.queue") : t("med.confirm")}
                 </button>
-                <button type="button" onClick={() => setPhase({ name: "input" })} className={`${btn} border border-border hover:border-accent`}>
+                <button type="button" onClick={() => setPhase({ name: "input" })} className={`${btn} border border-border hover:bg-subtle`}>
                   {t("common.back")}
                 </button>
               </div>
@@ -340,10 +340,10 @@ function ConfirmRow({ medicine, canRemove, onChange, onRemove }: { medicine: Res
   };
 
   return (
-    <li className="rounded-xl border border-border bg-bg p-3" data-testid="confirm-row">
+    <li className="border-b border-border py-4" data-testid="confirm-row">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="latin font-medium">{medicine.input}</p>
+          <p className="latin text-lg font-semibold tracking-tight">{medicine.input}</p>
           {medicine.status === "unknown" && medicine.ingredients.length === 0 ? (
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-warn" data-testid="unknown-medicine">
               <AlertIcon size={15} /> {t("med.unknown")}

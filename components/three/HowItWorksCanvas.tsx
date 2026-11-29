@@ -8,11 +8,11 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { STEPS, type LabelSpec, type Pipeline } from "./steps";
 import { wobbleParams } from "./wobbleSound";
 
-const ACCENT = "#3B54E6";
-const SOFT = "#9FD9D4";
-const INK = "#5B6280";
-const PAPER = "#F6F4FF";
-const GREY = "#B6BBD0";
+const ACCENT = "#FF5B14";
+const SOFT = "#FFC7A8";
+const INK = "#6B6B70";
+const PAPER = "#FFFFFF";
+const GREY = "#C9C7C2";
 
 export interface CanvasProps {
   pipeline: Pipeline;
@@ -273,7 +273,7 @@ function WaveToBars({ step, wobble, reduced, onSelect }: { step: number; wobble:
             <planeGeometry args={[3.6, 1.4]} />
             <meshStandardMaterial color={PAPER} />
           </mesh>
-          <Line points={points} color={highlight ? ACCENT : "#2A2F4A"} lineWidth={highlight ? 3 : 2} />
+          <Line points={points} color={highlight ? ACCENT : "#2A2A2E"} lineWidth={highlight ? 3 : 2} />
         </group>
       </Selectable>
       <Selectable id="bars" active={step === 2} onSelect={onSelect} label="Frequency bars">
@@ -503,7 +503,7 @@ function MedicineScene({ step, reduced, onSelect }: SceneProps) {
   return (
     <group>
       <Pill id="pillA" position={[-3.4, -0.6, 0]} colors={[ACCENT, PAPER]} active={step === 0 || step === 1 || step === 4} onSelect={onSelect} />
-      <Pill id="pillB" position={[3.4, -0.6, 0]} colors={["#F5B94A", PAPER]} active={step === 0 || step === 1 || step === 4} onSelect={onSelect} />
+      <Pill id="pillB" position={[3.4, -0.6, 0]} colors={["#3A3A3F", PAPER]} active={step === 0 || step === 1 || step === 4} onSelect={onSelect} />
       <Database active={step === 2} reduced={reduced} onSelect={onSelect} />
       <Docs step={step} reduced={reduced} onSelect={onSelect} />
       <AiNode position={[0, 0.2, 0]} active={step === 3} reduced={reduced} onSelect={onSelect} busy={step === 3} />
@@ -627,11 +627,11 @@ export default function HowItWorksCanvas(props: CanvasProps) {
       {/* Studio lighting generated in code: soft boxes reflected in the clear-coat (no image files). */}
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={dark ? 1.4 : 2.2} position={[0, 5, -6]} scale={[10, 3, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={1.2} position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} color="#8fa0ff" />
-        <Lightformer form="rect" intensity={1} position={[6, 1, 2]} rotation-y={-Math.PI / 2} scale={[6, 2, 1]} color="#7fe0d6" />
-        <Lightformer form="ring" intensity={0.8} position={[0, 3, 6]} scale={3} color="#f5b94a" />
+        <Lightformer form="rect" intensity={1.2} position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} color="#ffd2b8" />
+        <Lightformer form="rect" intensity={1} position={[6, 1, 2]} rotation-y={-Math.PI / 2} scale={[6, 2, 1]} color="#ffffff" />
+        <Lightformer form="ring" intensity={0.8} position={[0, 3, 6]} scale={3} color="#ff8a50" />
       </Environment>
-      <ContactShadows position={[0, -1.9, 0]} opacity={dark ? 0.5 : 0.32} scale={18} blur={2.6} far={5} resolution={512} frames={reduced ? 1 : Infinity} color={dark ? "#000000" : "#1a2050"} />
+      <ContactShadows position={[0, -1.9, 0]} opacity={dark ? 0.5 : 0.32} scale={18} blur={2.6} far={5} resolution={512} frames={reduced ? 1 : Infinity} color={dark ? "#000000" : "#1a1a1a"} />
       {pipeline === "voice" ? <VoiceScene {...props} /> : pipeline === "medicine" ? <MedicineScene {...props} /> : <OverviewScene {...props} />}
       <OrbitControls makeDefault enablePan={false} minDistance={3} maxDistance={16} maxPolarAngle={Math.PI / 1.9} />
       <CameraRig pipeline={pipeline} step={step} resetToken={resetToken} reduced={reduced} />

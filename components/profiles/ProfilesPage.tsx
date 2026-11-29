@@ -117,10 +117,10 @@ export function ProfilesPage() {
   const [adding, setAdding] = useState(false);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-[760px] px-4 py-6 sm:px-6">
-        <h1 className="font-serif text-3xl font-bold tracking-tight">{t("profile.pageTitle")}</h1>
-        <p className="mt-1 text-muted">{t("profile.pageIntro")}</p>
+    <div>
+      <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+        <h1 className="display text-[2.4rem] sm:text-[3.4rem]">{t("profile.pageTitle")}</h1>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">{t("profile.pageIntro")}</p>
 
         <ul className="mt-6 space-y-3">
           <AnimatePresence initial={false}>

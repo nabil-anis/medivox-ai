@@ -159,21 +159,16 @@ export function VoiceCheck({ onComplete, onCancel }: { onComplete: (sessionId: s
     onCancel();
   }
 
-  const primaryBtn = "btn-primary flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium";
-  const secondaryBtn = "flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm hover:border-accent";
+  const primaryBtn = "btn-primary flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold";
+  const secondaryBtn = "flex min-h-12 items-center justify-center gap-2 rounded-full border border-border px-5 text-[0.95rem] hover:bg-subtle";
 
   return (
-    <section className="glass rounded-3xl p-5 sm:p-6" aria-labelledby="voice-heading" data-testid="voice-check">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent-ink">
-            <MicIcon />
-          </span>
-          <h2 id="voice-heading" ref={headingRef} tabIndex={-1} className="font-serif text-xl font-semibold outline-none">
-            {t("voice.title")}
-          </h2>
-        </div>
-        <button type="button" onClick={cancel} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-text" aria-label={t("voice.close")}>
+    <section className="w-full" aria-labelledby="voice-heading" data-testid="voice-check">
+      <div className="mb-6 flex items-center justify-between gap-3 border-b border-border pb-4">
+        <h2 id="voice-heading" ref={headingRef} tabIndex={-1} className="eyebrow outline-none">
+          {t("voice.title")}
+        </h2>
+        <button type="button" onClick={cancel} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle hover:text-text" aria-label={t("voice.close")}>
           <CloseIcon />
         </button>
       </div>

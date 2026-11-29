@@ -27,7 +27,7 @@ npm install
 ```bash
 cp .env.example .env.local
 ```
-Add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-2.5-flash`; `gemini-2.5-flash-lite` is cheaper). Open `/api/health?probe=1` to see which model answers. Optionally set `GEMINI_TTS_MODEL` to a Gemini text-to-speech model so Noor can speak Urdu and Arabic on devices without those voices. Then:
+Add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-2.5-flash`; `gemini-2.5-flash-lite` is cheaper). Open `/api/health?probe=1` to see which model answers. Noor uses Gemini Live (`GEMINI_LIVE_MODEL`, default `gemini-3.1-flash-live-preview`) for real-time voice; see docs/AGENT.md. Then:
 ```bash
 npm run dev
 ```
@@ -43,7 +43,7 @@ Deploying to Vercel: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 |---|---|
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript (strict) |
-| `npm test` | 120 Vitest unit tests: signal processing, synonyms, quote checks, schemas, safety rules (English, Urdu, Roman Urdu), store, encryption, trends, pronunciation, i18n completeness, CSP, voice-agent decision logic |
+| `npm test` | 100 Vitest unit tests: signal processing, synonyms, quote checks, schemas, safety rules (English, Urdu, Roman Urdu), store, encryption, trends, pronunciation, i18n completeness, CSP, Noor live prompt and tool |
 | `npm run build` | Production build |
 | `npm run check:bundle` | Confirms the Gemini key (and code reading it) is not in the browser bundle |
 | `npm run test:e2e` | 45 Playwright tests against the production build, with Gemini and openFDA replaced by a local mock server (`tests/e2e/mock-server.mjs`) and a synthetic microphone |
@@ -55,8 +55,8 @@ GitHub Actions runs the same steps on every push and pull request (`.github/work
 
 ```
 app/                      pages (/, /medicines, /voice, /how-it-works, /profiles, /settings, /privacy, /report, /offline)
-  api/                    check, identify, explain-voice, share-card, chat, health
-components/               chat, medicines, voice, share, profiles, settings, three, tour, ui
+  api/                    check, identify, explain-voice, share-card, health, live-token, labels
+components/               home, noor, medicines, voice, share, profiles, settings, three, tour, ui
 lib/
   audio/                  recorder, YIN pitch, cycles, jitter, shimmer, HNR, FFT, quality, analysis worker
   gemini/                 client (timeout, one retry, zod-validated JSON), prompts, schemas

@@ -5,9 +5,9 @@ import { useRef } from "react";
 import type { Group, Mesh } from "three";
 import type { StatusStageName } from "./StatusStage";
 
-const ACCENT = "#3B54E6";
-const SOFT = "#9FD9D4";
-const INK = "#5B6280";
+const ACCENT = "#FF5B14";
+const SOFT = "#FFC7A8";
+const INK = "#6B6B70";
 
 function VocalFolds({ reduced }: { reduced: boolean }) {
   const left = useRef<Mesh>(null);

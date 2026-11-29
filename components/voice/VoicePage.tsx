@@ -23,9 +23,13 @@ export function VoicePage() {
   const earlier = sessions.filter((s) => s.id !== latestId);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-[760px] space-y-6 px-4 py-6 sm:px-6">
-        <h1 className="sr-only">{t("voice.title")}</h1>
+    <div>
+      <div className="mx-auto w-full max-w-3xl space-y-10 px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+        <header className="pb-6">
+          <p className="eyebrow">{t("voice.eyebrow")}</p>
+          <h1 className="display mt-3 text-[2.4rem] sm:text-[3.4rem]">{t("voice.bigTitle")}</h1>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">{t("voice.bigSub")}</p>
+        </header>
         {flow ? (
           <VoiceCheck
             onCancel={() => setFlow(false)}
@@ -38,7 +42,7 @@ export function VoicePage() {
           <button
             type="button"
             onClick={() => setFlow(true)}
-            className="btn-primary flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 font-medium shadow-soft"
+            className="btn-primary flex min-h-14 items-center justify-center gap-2 rounded-full px-8 text-base font-semibold"
           >
             <MicIcon /> {t("voice.start")}
           </button>
@@ -46,7 +50,7 @@ export function VoicePage() {
         {latest && <VoiceResultCard session={latest} defaultOpen />}
         <TrendPanel sessions={profile.voiceSessions} alertsOn={settings.trendAlerts} />
         <section aria-labelledby="voice-history">
-          <h2 id="voice-history" className="mb-3 font-serif text-lg font-semibold">
+          <h2 id="voice-history" className="eyebrow mb-4 border-t border-border pt-8">
             {t("voice.history")}
           </h2>
           {earlier.length === 0 ? (

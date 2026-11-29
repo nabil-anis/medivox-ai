@@ -1,33 +1,23 @@
-import { useId } from "react";
+"use client";
 
-/** MediVox's mark: a glass capsule whose seam is a sound wave (lapis to teal). */
-export function LogoMark({ size = 28 }: { size?: number }) {
-  const id = useId().replace(/:/g, "");
+import { useI18n } from "@/lib/i18n/I18nProvider";
+
+/** MediVox's mark: an ember point with one sound ring around it (Noor's voice). */
+export function LogoMark({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3B54E6" />
-          <stop offset="1" stopColor="#1BA39C" />
-        </linearGradient>
-        <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="30" height="30" rx="9.5" fill={`url(#g${id})`} />
-      <rect x="1" y="1" width="30" height="30" rx="9.5" fill={`url(#s${id})`} />
-      <rect x="6" y="10" width="20" height="12" rx="6" fill="none" stroke="#fff" strokeWidth="2" />
-      <path d="M8.5 16h2.5l1.5-3 2 6 2-6 2 4.5 1.5-1.5h3.5" fill="none" stroke="#F5B94A" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.9" />
+      <circle cx="16" cy="16" r="7" fill="#FF5B14" />
     </svg>
   );
 }
 
-export function Logo({ name }: { name: string }) {
+export function Logo() {
+  const { t } = useI18n();
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex items-center gap-2" lang="en">
       <LogoMark />
-      <span className="font-serif text-[1.15rem] font-bold tracking-tight">{name}</span>
+      <span className="text-[1.08rem] font-semibold tracking-[-0.02em]">{t("app.shortName")}</span>
     </span>
   );
 }

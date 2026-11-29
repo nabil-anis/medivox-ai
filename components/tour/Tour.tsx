@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { updateSettings } from "@/lib/store/ops";
-import { update, useData } from "@/lib/store/store";
+import { update } from "@/lib/store/store";
 
 /**
  * First-visit guided tour. Each step highlights an element marked with
@@ -47,12 +47,13 @@ const noop = () => () => {};
 
 export function Tour() {
   const { t } = useI18n();
-  const { settings } = useData();
+
   const skipByParam = useSyncExternalStore(noop, noTourParam, () => true);
   const [replaying, setReplaying] = useState(false);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const open = replaying || (!settings.tourDone && !skipByParam);
+  // Never opens by itself over the page: only when the user asks for it (Settings → Replay tour).
+  const open = replaying && !skipByParam;
 
   useEffect(() => {
     const onReplay = () => {

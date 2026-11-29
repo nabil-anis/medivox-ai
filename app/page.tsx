@@ -1,10 +1,5 @@
-import { Suspense } from "react";
-import { ChatPage } from "@/components/chat/ChatPage";
+import { HomePage } from "@/components/home/HomePage";
 
-export default function HomePage() {
-  return (
-    <Suspense fallback={<div className="flex-1" />}>
-      <ChatPage />
-    </Suspense>
-  );
+export default function Page() {
+  return <HomePage />;
 }

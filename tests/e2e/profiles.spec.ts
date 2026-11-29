@@ -15,7 +15,7 @@ test("family profiles keep data apart; delete has undo; export and import work",
   await form.getByLabel("Usual medicines").fill("Brufen");
   await form.getByLabel("Usual medicines").press("Enter");
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByTestId("profile-switcher").first()).toContainText("Ammi");
+  await expect(page.getByTestId("profile-switcher").first()).toHaveAccessibleName(new RegExp("Ammi"));
   await page.goto("/medicines");
   await expect(page.getByText("No checks yet for Ammi.")).toBeVisible();
   await expect(page.getByText("Usual medicines for Ammi:")).toBeVisible();

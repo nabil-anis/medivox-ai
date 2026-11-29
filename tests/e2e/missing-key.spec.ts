@@ -3,10 +3,10 @@ import { expect, test } from "./fixtures";
 const NO_KEY = "http://127.0.0.1:3101";
 
 test("clear message instead of crashing when the API key is missing", async ({ page }) => {
-  await page.goto(`${NO_KEY}/?notour`);
-  await page.getByLabel("Message MediVox AI").fill("Hello");
-  await page.keyboard.press("Enter");
-  await expect(page.getByTestId("chat-error")).toContainText("The AI service is not set up yet");
+  await page.goto(`${NO_KEY}/assistant?notour`);
+  await page.getByTestId("noor-start").click();
+  await expect(page.getByTestId("noor-status")).toContainText("Noor is not available right now");
+  await expect(page.getByTestId("noor-start")).toBeVisible();
   // On-device features still work without a key.
   await page.goto(`${NO_KEY}/voice`);
   await page.getByTestId("voice-agree").click();

@@ -1,256 +1,198 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { deleteConversation, upsertConversation } from "@/lib/store/ops";
-import { update, useActiveProfile } from "@/lib/store/store";
 import { OfflineBanner } from "./OnlineProvider";
 import { ProfileSwitcher } from "./profiles/ProfileSwitcher";
+import { replayTour } from "./tour/Tour";
 import { LangToggle } from "./ui/LangToggle";
 import { Logo } from "./ui/Logo";
 import { ThemeToggle } from "./ui/ThemeToggle";
-import { useToast } from "./ui/Toast";
-import {
-  ChatIcon,
-  CloseIcon,
-  CubeIcon,
-  DotsIcon,
-  HomeIcon,
-  MenuIcon,
-  MicIcon,
-  PillIcon,
-  PlusIcon,
-  SettingsIcon,
-  ShieldIcon,
-  SparkIcon,
-  TrashIcon,
-  UsersIcon,
-} from "./ui/icons";
+import { CloseIcon, MenuIcon } from "./ui/icons";
 
-type Icon = (p: { size?: number; className?: string }) => React.ReactElement;
-
-const NAV: { href: string; key: MessageKey; icon: Icon; tour?: string }[] = [
-  { href: "/assistant", key: "nav.assistant", icon: SparkIcon, tour: "assistant" },
-  { href: "/medicines", key: "nav.medicines", icon: PillIcon, tour: "medicines" },
-  { href: "/voice", key: "nav.voice", icon: MicIcon, tour: "voice" },
-  { href: "/how-it-works", key: "nav.how", icon: CubeIcon },
-  { href: "/profiles", key: "nav.profiles", icon: UsersIcon },
-  { href: "/settings", key: "nav.settings", icon: SettingsIcon, tour: "settings" },
-  { href: "/privacy", key: "nav.privacy", icon: ShieldIcon },
+/** The four things MediVox does. Everything else lives in the footer. */
+const PRIMARY: { href: string; key: MessageKey; tour?: string }[] = [
+  { href: "/assistant", key: "nav.noor", tour: "assistant" },
+  { href: "/medicines", key: "nav.medicinesShort", tour: "medicines" },
+  { href: "/voice", key: "nav.voiceShort", tour: "voice" },
+  { href: "/how-it-works", key: "nav.howShort" },
+];
+const SECONDARY: { href: string; key: MessageKey; tour?: string }[] = [
+  { href: "/profiles", key: "nav.profiles" },
+  { href: "/settings", key: "nav.settings", tour: "settings" },
+  { href: "/privacy", key: "nav.privacy" },
+  { href: "/report", key: "nav.report" },
 ];
 
-function HistoryList({ onNavigate }: { onNavigate: () => void }) {
-  const profile = useActiveProfile();
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const { t } = useI18n();
-  const toast = useToast();
-  const active = pathname === "/" ? params.get("c") : null;
-  const history = profile.conversations;
-
-  if (!history.length) return <p className="px-3 py-2 text-sm text-muted">{t("nav.historyEmpty")}</p>;
-  return (
-    <ul className="space-y-0.5" aria-label={t("nav.history")}>
-      {history.map((c) => (
-        <li key={c.id} className="group relative">
-          <Link
-            href={`/?c=${encodeURIComponent(c.id)}`}
-            onClick={onNavigate}
-            aria-current={active === c.id ? "page" : undefined}
-            className={`flex min-h-11 items-center truncate rounded-xl pe-11 ps-3 text-sm hover:bg-card ${active === c.id ? "bg-card font-medium" : "text-text/85"}`}
-          >
-            <span className="truncate">{c.title}</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              const profileId = profile.id;
-              update((d) => deleteConversation(d, profileId, c.id));
-              if (active === c.id) router.push("/");
-              toast.show(t("nav.deleteChat", { title: c.title }), { undo: () => update((d) => upsertConversation(d, profileId, c)) });
-            }}
-            className="absolute end-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:text-danger md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
-            aria-label={t("nav.deleteChat", { title: c.title })}
-          >
-            <TrashIcon size={15} />
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLink({ href, label, icon: Icon, current, onNavigate, tour, layoutGroup }: { href: string; label: string; icon: Icon; current: boolean; onNavigate: () => void; tour?: string; layoutGroup: string }) {
-  return (
-    <Link
-      href={href}
-      onClick={onNavigate}
-      aria-current={current ? "page" : undefined}
-      data-tour={tour}
-      className={`relative flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors ${current ? "font-medium text-text" : "text-text/80 hover:bg-subtle hover:text-text"}`}
-    >
-      {current && (
-        <motion.span layoutId={`nav-active-${layoutGroup}`} className="glass-strong absolute inset-0 rounded-2xl" transition={{ type: "spring", stiffness: 520, damping: 38 }} />
-      )}
-      <Icon className={`relative ${current ? "text-accent-ink" : "text-muted"}`} />
-      <span className="relative">{label}</span>
-    </Link>
-  );
-}
-
-function Sidebar({ onNavigate, group }: { onNavigate: () => void; group: string }) {
-  const pathname = usePathname();
-  const router = useRouter();
+function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
+
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-4 pb-3 pt-5">
-        <Link href="/" onClick={onNavigate} aria-label={t("nav.home")} className="inline-block rounded-xl">
-          <Logo name={t("app.name")} />
-        </Link>
-      </div>
-      <div className="px-2.5 pb-2">
-        <ProfileSwitcher />
-      </div>
-      <nav aria-label={t("nav.main")} className="px-2.5">
-        <button
-          type="button"
-          onClick={() => {
-            onNavigate();
-            router.push(`/?new=${Date.now().toString(36)}`);
-          }}
-          className="btn-primary mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-3 text-sm font-semibold"
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("nav.main")}
+          className="fixed inset-0 z-50 flex flex-col bg-bg md:hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
         >
-          <PlusIcon /> {t("nav.newChat")}
-        </button>
-        <ul className="space-y-0.5">
-          {NAV.map((n) => (
-            <li key={n.href}>
-              <NavLink href={n.href} label={t(n.key)} icon={n.icon} current={pathname === n.href} onNavigate={onNavigate} tour={n.tour} layoutGroup={group} />
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="mt-4 flex min-h-0 flex-1 flex-col px-2.5">
-        <h2 className="flex items-center gap-2 px-3 pb-1 text-xs font-medium uppercase tracking-wide text-muted">
-          <ChatIcon size={14} /> {t("nav.history")}
-        </h2>
-        <div className="min-h-0 flex-1 overflow-y-auto pb-2">
-          <Suspense fallback={null}>
-            <HistoryList onNavigate={onNavigate} />
-          </Suspense>
+          <div className="flex h-16 items-center justify-between px-5">
+            <Link href="/" onClick={onClose} aria-label={t("nav.home")} className="flex min-h-11 items-center">
+              <Logo />
+            </Link>
+            <button type="button" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-subtle" aria-label={t("nav.closeMenu")}>
+              <CloseIcon />
+            </button>
+          </div>
+          <nav aria-label={t("nav.main")} className="flex-1 overflow-y-auto px-5 pb-8">
+            <ul>
+              {PRIMARY.map((n, i) => (
+                <motion.li key={n.href} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i, type: "spring", stiffness: 400, damping: 34 }}>
+                  <Link
+                    href={n.href}
+                    onClick={onClose}
+                    aria-current={isActive(pathname, n.href) ? "page" : undefined}
+                    className={`flex min-h-16 items-center border-b border-border text-[1.75rem] font-semibold tracking-tight ${isActive(pathname, n.href) ? "text-accent-ink" : ""}`}
+                  >
+                    {t(n.key)}
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
+            <ul className="mt-6 grid grid-cols-2 gap-x-4">
+              {SECONDARY.map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} onClick={onClose} className="flex min-h-12 items-center text-base text-muted hover:text-text">
+                    {t(n.key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex items-center gap-2">
+              <ThemeToggle />
+            </div>
+          </nav>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function Header() {
+  const { t } = useI18n();
+  const pathname = usePathname();
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header className={`no-print sticky top-0 z-40 bg-bg transition-[border-color] ${scrolled ? "border-b border-border" : "border-b border-transparent"}`}>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
+        <Link href="/" aria-label={t("nav.home")} className="flex min-h-11 shrink-0 items-center">
+          <Logo />
+        </Link>
+        <nav aria-label={t("nav.main")} className="mx-auto hidden md:block">
+          <ul className="flex items-center gap-1">
+            {PRIMARY.map((n) => {
+              const active = isActive(pathname, n.href);
+              return (
+                <li key={n.href}>
+                  <Link
+                    href={n.href}
+                    data-tour={n.tour}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative flex min-h-11 items-center rounded-full px-4 text-[0.95rem] transition-colors ${active ? "font-semibold text-text" : "text-muted hover:text-text"}`}
+                  >
+                    {t(n.key)}
+                    {active && <motion.span layoutId="nav-dot" className="absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent rtl:translate-x-1/2" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <div className="ms-auto flex items-center gap-1 md:ms-0">
+          <LangToggle className="border-0 bg-transparent px-3 hover:bg-subtle" />
+          <span className="hidden md:block">
+            <ThemeToggle compact />
+          </span>
+          <ProfileSwitcher compact />
+          <button type="button" onClick={() => setMenu(true)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-subtle md:hidden" aria-label={t("nav.menu")} aria-expanded={menu}>
+            <MenuIcon />
+          </button>
         </div>
       </div>
-      <div className="flex items-center gap-2 px-2.5 py-3">
-        <LangToggle />
-        <ThemeToggle />
-      </div>
-    </div>
+      <MobileMenu open={menu} onClose={() => setMenu(false)} />
+    </header>
   );
 }
 
-const TABS: { href: string; key: MessageKey; icon: Icon }[] = [
-  { href: "/", key: "nav.home", icon: HomeIcon },
-  { href: "/assistant", key: "nav.assistantShort", icon: SparkIcon },
-  { href: "/medicines", key: "chat.medicines", icon: PillIcon },
-  { href: "/voice", key: "chat.voice", icon: MicIcon },
-];
-
-/** Mobile bottom tab bar: primary actions in the thumb zone. */
-function BottomNav({ onMore }: { onMore: () => void }) {
-  const pathname = usePathname();
+function Footer() {
   const { t } = useI18n();
   return (
-    <nav aria-label={t("nav.main")} className="no-print glass-strong mx-3 mb-[max(env(safe-area-inset-bottom),0.6rem)] grid grid-cols-5 rounded-[26px] p-1 md:hidden">
-      {TABS.map(({ href, key, icon: Icon }) => {
-        const current = pathname === href;
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={current ? "page" : undefined}
-            className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.7rem] ${current ? "font-semibold text-accent-ink" : "text-muted"}`}
-          >
-            {current && <motion.span layoutId="tab-active" className="absolute inset-0 rounded-[22px] bg-accent/12" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
-            <Icon size={20} className="relative" />
-            <span className="relative max-w-full truncate px-1">{t(key)}</span>
-          </Link>
-        );
-      })}
-      <button type="button" onClick={onMore} className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[0.7rem] text-muted" aria-label={t("nav.menu")}>
-        <DotsIcon size={20} />
-        <span>{t("nav.more")}</span>
-      </button>
-    </nav>
+    <footer className="no-print mt-auto border-t border-border">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:px-6 md:flex-row md:items-center md:justify-between">
+        <p data-testid="footer">{t("app.footer")}</p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1">
+          {SECONDARY.map((n) => (
+            <li key={n.href}>
+              <Link href={n.href} data-tour={n.tour} className="inline-flex min-h-11 items-center hover:text-text">
+                {t(n.key)}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <button type="button" onClick={replayTour} className="inline-flex min-h-11 items-center hover:text-text">
+              {t("nav.tour")}
+            </button>
+          </li>
+        </ul>
+      </div>
+    </footer>
   );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  const { t, dir } = useI18n();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
+  const { t } = useI18n();
   return (
-    <div className="flex h-full">
+    <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
         {t("app.skip")}
       </a>
-      {/* Floating glass sidebar. */}
-      <aside className="no-print hidden w-[284px] shrink-0 p-3 pe-0 md:block" aria-label={t("nav.main")}>
-        <div className="glass-strong h-full overflow-hidden rounded-[28px]">
-          <Sidebar onNavigate={close} group="desktop" />
-        </div>
-      </aside>
-
-      {open && (
-        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
-          <motion.button type="button" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/25" aria-label={t("nav.closeMenu")} onClick={close} />
-          <motion.aside
-            initial={{ x: dir === "rtl" ? "100%" : "-100%" }}
-            animate={{ x: 0 }}
-            transition={{ type: "spring", stiffness: 420, damping: 40 }}
-            className="glass-strong absolute inset-y-2 start-2 w-[84%] max-w-[300px] overflow-hidden rounded-[28px]"
-          >
-            <button type="button" onClick={close} className="absolute end-2 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-card" aria-label={t("nav.closeMenu")}>
-              <CloseIcon />
-            </button>
-            <Sidebar onNavigate={close} group="drawer" />
-          </motion.aside>
-        </div>
-      )}
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print glass mx-2 mt-2 flex items-center gap-1 rounded-[22px] px-1.5 py-1 md:hidden">
-          <button type="button" onClick={() => setOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-card" aria-label={t("nav.menu")} aria-expanded={open}>
-            <MenuIcon />
-          </button>
-          <Link href="/" aria-label={t("nav.home")} className="flex min-h-11 min-w-0 flex-1 items-center">
-            <Logo name={t("app.name")} />
-          </Link>
-          <LangToggle className="border-0 bg-transparent px-2" />
-          <ProfileSwitcher compact />
-        </header>
-        <OfflineBanner />
-        <main id="main" className="flex min-h-0 flex-1 flex-col">
-          {children}
-        </main>
-        <footer className="no-print px-4 py-1.5 text-center text-[0.7rem] tracking-wide text-muted" data-testid="footer">
-          {t("app.footer")}
-        </footer>
-        <BottomNav onMore={() => setOpen(true)} />
-      </div>
+      <Header />
+      <OfflineBanner />
+      <main id="main" className="flex flex-1 flex-col">
+        {children}
+      </main>
+      <Footer />
     </div>
   );
 }

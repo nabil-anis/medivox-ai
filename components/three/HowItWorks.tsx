@@ -99,10 +99,10 @@ export function HowItWorks() {
   ];
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-6">
-        <h1 className="font-serif text-3xl font-bold tracking-tight">{t("how.title")}</h1>
-        <p className="mt-1 text-muted">{t("how.intro")}</p>
+    <div>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+        <h1 className="display text-[2.4rem] sm:text-[3.4rem]">{t("how.title")}</h1>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">{t("how.intro")}</p>
 
         <div role="tablist" aria-label={t("how.tabs")} className="glass mt-5 inline-flex max-w-full overflow-x-auto rounded-2xl p-1">
           {tabs.map(([id, label]) => (
@@ -113,7 +113,7 @@ export function HowItWorks() {
               aria-selected={pipeline === id}
               aria-controls="pipeline-panel"
               onClick={() => switchPipeline(id)}
-              className={`relative min-h-11 whitespace-nowrap rounded-xl px-4 text-sm ${pipeline === id ? "font-medium text-on-accent" : "text-muted hover:text-text"}`}
+              className={`relative min-h-11 whitespace-nowrap rounded-xl px-4 text-sm ${pipeline === id ? "font-medium text-on-ink" : "text-muted hover:text-text"}`}
             >
               {pipeline === id && <motion.span layoutId="how-tab" className="btn-primary absolute inset-0 rounded-xl" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
               <span className="relative">{label}</span>

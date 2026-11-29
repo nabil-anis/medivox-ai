@@ -1,7 +1,6 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { ShieldIcon } from "../ui/icons";
 
 const CONTENT = {
   en: [
@@ -79,10 +78,10 @@ const CONTENT = {
 export function PrivacyPage() {
   const { t, lang } = useI18n();
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <article className="mx-auto w-full max-w-[760px] px-4 py-6 sm:px-6">
-        <h1 className="flex items-center gap-2 font-serif text-3xl font-bold tracking-tight">
-          <ShieldIcon size={26} className="text-accent-ink" /> {t("privacy.title")}
+    <div>
+      <article className="mx-auto w-full max-w-3xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+        <h1 className="display text-[2.4rem] sm:text-[3.4rem]">
+          {t("privacy.title")}
         </h1>
         <p className="mt-2 text-muted">{t("app.disclaimer")}</p>
         {CONTENT[lang].map((s) => (

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import { AgentPage } from "@/components/agent/AgentPage";
+import { NoorLive } from "@/components/noor/NoorLive";
 
-export const metadata: Metadata = { title: "Voice Assistant" };
+export const metadata: Metadata = { title: "Noor" };
 
 export default function Page() {
-  return <AgentPage />;
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <NoorLive />
+    </div>
+  );
 }

@@ -5,6 +5,18 @@ import { NextResponse, type NextRequest } from "next/server";
  * Scripts: only our own, the nonce-tagged inline theme script, and what they load ('strict-dynamic').
  * Styles allow 'unsafe-inline' because React renders style attributes (a nonce cannot cover attributes).
  */
+/** Only in automated tests: the mock Gemini server's WebSocket origin. */
+function testLiveOrigin(): string {
+  const base = process.env.GEMINI_BASE_URL?.trim();
+  if (!base) return "";
+  try {
+    const u = new URL(base);
+    return ` ${u.protocol === "https:" ? "wss" : "ws"}://${u.host}`;
+  } catch {
+    return "";
+  }
+}
+
 export function buildCsp(nonce: string, isDev: boolean): string {
   return [
     "default-src 'self'",
@@ -12,7 +24,7 @@ export function buildCsp(nonce: string, isDev: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self' wss://generativelanguage.googleapis.com",
+    `connect-src 'self' wss://generativelanguage.googleapis.com${testLiveOrigin()}`,
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "manifest-src 'self'",

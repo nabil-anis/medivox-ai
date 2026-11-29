@@ -25,8 +25,8 @@ const RISK_COLOURS: Record<CardContent["riskLevel"], { bg: string; fg: string; i
   severe: { bg: "#F8DCE2", fg: "#9A1F37", icon: "!!" },
   moderate: { bg: "#F5E6C8", fg: "#6E4708", icon: "!" },
   mild: { bg: "#DDEADD", fg: "#2F5733", icon: "i" },
-  unknown: { bg: "#E7E5EF", fg: "#3C4260", icon: "?" },
-  none: { bg: "#E7E5EF", fg: "#3C4260", icon: "–" },
+  unknown: { bg: "#EFEDE8", fg: "#3F3F45", icon: "?" },
+  none: { bg: "#EFEDE8", fg: "#3F3F45", icon: "–" },
 };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -60,9 +60,9 @@ export async function drawShareCard(c: CardContent): Promise<Blob> {
   const x0 = urdu ? W - PAD : PAD;
   const maxW = W - PAD * 2;
 
-  ctx.fillStyle = "#F3F0EA";
+  ctx.fillStyle = "#FBFAF8";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#2F44D0";
+  ctx.fillStyle = "#FF5B14";
   ctx.fillRect(0, 0, W, 18);
 
   let y = 120;
@@ -75,10 +75,10 @@ export async function drawShareCard(c: CardContent): Promise<Blob> {
     }
   };
 
-  text(c.title, 60, serif, "#0E1222", "600");
+  text(c.title, 60, serif, "#111113", "600");
   if (c.headline) {
     y += 6;
-    text(c.headline, 32, sans, "#2A2F4A");
+    text(c.headline, 32, sans, "#2A2A2E");
   }
   y += 24;
 
@@ -96,37 +96,37 @@ export async function drawShareCard(c: CardContent): Promise<Blob> {
   ctx.fillText(badgeText, urdu ? W - PAD - 28 : PAD + 28, y + (urdu ? 6 : -2));
   y += bh + 30;
 
-  text(c.medicinesLabel, 30, sans, "#545A72", "600");
+  text(c.medicinesLabel, 30, sans, "#62626A", "600");
   ctx.font = `400 34px Inter, system-ui, sans-serif`;
   for (const m of c.medicines) {
-    ctx.fillStyle = "#0E1222";
+    ctx.fillStyle = "#111113";
     const bullet = urdu ? `${m} •` : `• ${m}`;
     ctx.fillText(bullet, x0, y);
     y += 50;
   }
   y += 24;
 
-  text(c.questionsLabel, 30, sans, "#545A72", "600");
+  text(c.questionsLabel, 30, sans, "#62626A", "600");
   c.questions.forEach((q, i) => {
     // In Urdu, a right-to-left mark keeps the number on the right even when the question starts with a Latin drug name.
-    text(urdu ? `${i + 1}.\u200F ${q}` : `${i + 1}. ${q}`, 32, sans, "#0E1222");
+    text(urdu ? `${i + 1}.\u200F ${q}` : `${i + 1}. ${q}`, 32, sans, "#111113");
     y += 6;
   });
 
   // Footer
   ctx.font = `400 24px ${sans}`;
-  ctx.fillStyle = "#545A72";
+  ctx.fillStyle = "#62626A";
   const footLines = wrap(ctx, c.disclaimer, maxW);
   let fy = H - 70 - (footLines.length - 1) * 24 * lh;
-  ctx.fillStyle = "#E0DCF0";
+  ctx.fillStyle = "#E7E5E0";
   ctx.fillRect(PAD, fy - 60, maxW, 2);
-  ctx.fillStyle = "#545A72";
+  ctx.fillStyle = "#62626A";
   for (const line of footLines) {
     ctx.fillText(line, x0, fy);
     fy += 24 * lh;
   }
   ctx.font = `600 24px ${sans}`;
-  ctx.fillStyle = "#2A3BC0";
+  ctx.fillStyle = "#B83D06";
   ctx.fillText(c.footer, x0, H - 30);
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png"));

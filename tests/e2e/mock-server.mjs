@@ -2,6 +2,7 @@
 // Gemini: POST /v1*/models/<model>:generateContent and :streamGenerateContent?alt=sse
 // openFDA: GET /drug/label.json?search=openfda.generic_name:"<name>"
 import http from "node:http";
+import { WebSocketServer } from "ws";
 
 const PORT = Number(process.env.MOCK_PORT || 4010);
 
@@ -219,6 +220,9 @@ const server = http.createServer((req, res) => {
     try {
       if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true });
 
+      // Gemini Live ephemeral tokens.
+      if (req.method === "POST" && url.pathname.endsWith("/auth_tokens")) return json(res, 200, { name: "auth_tokens/mock-live-token" });
+
       if (req.method === "GET" && url.pathname === "/drug/label.json") {
         const search = url.searchParams.get("search") || "";
         const name = /:"([^"]+)"/.exec(search)?.[1]?.toLowerCase();
@@ -263,6 +267,56 @@ const server = http.createServer((req, res) => {
       json(res, 404, { error: "not found" });
     } catch (err) {
       json(res, 500, { error: String(err) });
+    }
+  });
+});
+
+// ---- Gemini Live (BidiGenerateContentConstrained) ----
+// Plays one scripted conversation: hears the user (audio or text), calls the
+// label tool, then speaks a reply with captions. Interrupt-free and quick.
+function pcmTone(ms) {
+  const n = Math.round((24000 * ms) / 1000);
+  const pcm = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) pcm.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 330 * i) / 24000) * 2500), i * 2);
+  return pcm.toString("base64");
+}
+const wss = new WebSocketServer({ noServer: true });
+// The SDK joins the base URL and path with a double slash, so match loosely.
+server.on("upgrade", (req, socket, head) => {
+  if (!req.url.includes("GenerativeService.BidiGenerateContentConstrained")) return socket.destroy();
+  wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
+});
+wss.on("connection", (ws, req) => {
+  const token = new URL(req.url, "http://x").searchParams.get("access_token");
+  if (token !== "auth_tokens/mock-live-token") return ws.close(1008, "bad token");
+  let audioChunks = 0;
+  let asked = false;
+  const send = (m) => ws.readyState === 1 && ws.send(Buffer.from(JSON.stringify(m)));
+  const ask = (heard) => {
+    if (asked) return;
+    asked = true;
+    if (heard) send({ serverContent: { inputTranscription: { text: heard } } });
+    send({ serverContent: { outputTranscription: { text: "One moment, checking the official labels. " }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: pcmTone(150) } }] } } });
+    send({ toolCall: { functionCalls: [{ id: "call-1", name: "check_medicine_labels", args: { medicines: ["acetaminophen", "warfarin"], spoken_names: ["Panadol", "warfarin"] } }] } });
+  };
+  ws.on("message", (raw) => {
+    const m = JSON.parse(raw.toString());
+    if (m.setup) return send({ setupComplete: {} });
+    if (m.realtimeInput?.text) {
+      const t = m.realtimeInput.text;
+      if (/chest pain/i.test(t)) {
+        send({ serverContent: { outputTranscription: { text: "Please call Rescue 1122 now." }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: pcmTone(150) } }] } } });
+        return send({ serverContent: { turnComplete: true } });
+      }
+      asked = false;
+      return ask(null);
+    }
+    if (m.realtimeInput?.audio && ++audioChunks === 8) return ask("Can I take Panadol with warfarin?");
+    if (m.toolResponse) {
+      const out = m.toolResponse.functionResponses?.[0]?.response?.output;
+      const quoted = out?.mentions?.length ? "The warfarin label says acetaminophen may increase the INR." : "The labels do not mention each other.";
+      send({ serverContent: { outputTranscription: { text: `MOCK_NOOR_REPLY ${quoted} Please confirm with your pharmacist.` }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: pcmTone(400) } }] } } });
+      send({ serverContent: { turnComplete: true } });
     }
   });
 });

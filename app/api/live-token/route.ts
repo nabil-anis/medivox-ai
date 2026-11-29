@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const config = getGeminiConfig();
     if (!config) throw new AppError("missing_key", 503);
     const model = process.env.GEMINI_LIVE_MODEL?.trim() || DEFAULT_LIVE_MODEL;
-    const ai = new GoogleGenAI({ apiKey: config.apiKey, httpOptions: { apiVersion: "v1alpha" } });
+    const ai = new GoogleGenAI({ apiKey: config.apiKey, httpOptions: { apiVersion: "v1alpha", ...(config.baseUrl ? { baseUrl: config.baseUrl } : {}) } });
     const now = Date.now();
     const token = await ai.authTokens.create({
       config: {
@@ -48,11 +48,12 @@ export async function POST(req: Request) {
           },
         },
         lockAdditionalFields: [],
-        httpOptions: { apiVersion: "v1alpha" },
+        httpOptions: { apiVersion: "v1alpha", ...(config.baseUrl ? { baseUrl: config.baseUrl } : {}) },
       },
     });
     if (!token.name) throw new AppError("upstream", 502);
-    return NextResponse.json({ token: token.name, model }, { headers: { "Cache-Control": "no-store" } });
+    // GEMINI_BASE_URL is only set in automated tests (mock server).
+    return NextResponse.json({ token: token.name, model, ...(config.baseUrl ? { baseUrl: config.baseUrl } : {}) }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     if (!(err instanceof AppError)) console.error("[live-token]", err instanceof Error ? err.message.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]").slice(0, 300) : err);
     return errorResponse(err);
