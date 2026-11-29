@@ -27,7 +27,7 @@ npm install
 ```bash
 cp .env.example .env.local
 ```
-Add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`; `gemini-3.5-flash-lite` is cheaper). Optionally set `GEMINI_TTS_MODEL` to a Gemini text-to-speech model so Noor can speak Urdu and Arabic on devices without those voices. Then:
+Add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-2.5-flash`; `gemini-2.5-flash-lite` is cheaper). Open `/api/health?probe=1` to see which model answers. Optionally set `GEMINI_TTS_MODEL` to a Gemini text-to-speech model so Noor can speak Urdu and Arabic on devices without those voices. Then:
 ```bash
 npm run dev
 ```

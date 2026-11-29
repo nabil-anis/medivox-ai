@@ -64,7 +64,7 @@ export function toAppError(err: unknown): AppError {
 }
 
 /** Models tried in order when the chosen one is missing; the working one is remembered. */
-const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 let workingModel: string | null = null;
 
 function isModelMissing(err: unknown): boolean {

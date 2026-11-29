@@ -17,7 +17,7 @@ MediVox AI is a standard Next.js 16 app: pages and `/api/*` routes run as Vercel
    | Name | Value | Notes |
    |---|---|---|
    | `GEMINI_API_KEY` | your key | Server-only. Never prefix with `NEXT_PUBLIC_`. |
-   | `GEMINI_MODEL` | `gemini-3.8-flash` | optional (this is the default); or `gemini-3.5-flash-lite` (cheaper) |
+   | `GEMINI_MODEL` | `gemini-2.5-flash` | optional (this is the default; leave unset); or `gemini-2.5-flash-lite` (cheaper). `gemini-3.8-flash` timed out in testing |
    | `GEMINI_TTS_MODEL` | a Gemini text-to-speech model name | optional: spoken replies for Noor in Urdu/Arabic |
    | `GEMINI_TTS_VOICE` | e.g. `Kore` | optional |
    | `UPSTASH_REDIS_REST_URL` | from Upstash | optional |
