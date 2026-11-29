@@ -19,7 +19,8 @@ function getClient(): { ai: GoogleGenAI; config: GeminiConfig } {
       key: cacheKey,
       ai: new GoogleGenAI({
         apiKey: config.apiKey,
-        ...(config.baseUrl ? { httpOptions: { baseUrl: config.baseUrl } } : {}),
+        // v1beta: system instructions with JSON schema output and streaming need it (the SDK defaults to v1).
+        httpOptions: { apiVersion: "v1beta", ...(config.baseUrl ? { baseUrl: config.baseUrl } : {}) },
       }),
     };
   }
@@ -66,6 +67,7 @@ export function toAppError(err: unknown): AppError {
 /** Models tried in order when the chosen one is missing; the working one is remembered. */
 const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 let workingModel: string | null = null;
+let lastError = "";
 
 function isModelMissing(err: unknown): boolean {
   const status = apiStatus(err);
@@ -77,6 +79,7 @@ function isModelMissing(err: unknown): boolean {
 function logGeminiError(where: string, model: string, err: unknown) {
   const status = apiStatus(err);
   const msg = (err instanceof Error ? err.message : String(err)).replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]").slice(0, 400);
+  lastError = `${where} status=${status ?? "-"} ${msg}`;
   console.error(`[gemini] ${where} model=${model} status=${status ?? "-"} ${msg}`);
 }
 
@@ -115,6 +118,7 @@ const redact = (m: string) => m.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]").slic
  */
 export async function probeGemini(): Promise<{ ok: boolean; model?: string; error?: string; baseUrl?: string; steps: ProbeStep[] }> {
   const steps: ProbeStep[] = [];
+  lastError = "";
   let config: GeminiConfig;
   let ai: GoogleGenAI;
   try {
@@ -138,7 +142,25 @@ export async function probeGemini(): Promise<{ ok: boolean; model?: string; erro
       await ai.models.generateContent({ model, contents: [{ role: "user", parts: [{ text: "Reply with OK" }] }], config: { abortSignal: AbortSignal.timeout(12_000) } });
       steps.push({ step: `generate:${model}`, ok: true, ms: Date.now() - t });
       workingModel = model;
-      return { ok: true, model, baseUrl: config.baseUrl ? "custom" : undefined, steps };
+      // Exercise the same features the app uses: streaming with a system prompt, and JSON output.
+      t = Date.now();
+      try {
+        const it = await streamChat("You are a test. Reply briefly.", [{ role: "user", parts: [{ text: "Say hi" }] }]);
+        let text = "";
+        for await (const c of it) text += c;
+        steps.push({ step: "stream", ok: text.length > 0, ms: Date.now() - t });
+      } catch (err) {
+        steps.push({ step: "stream", ok: false, ms: Date.now() - t, detail: `${err instanceof AppError ? err.code : ""} ${redact(lastError)}` });
+      }
+      t = Date.now();
+      try {
+        await generateJson({ system: "Return JSON.", parts: [{ text: "Give ok=true" }], schema: z.object({ ok: z.boolean() }) });
+        steps.push({ step: "json", ok: true, ms: Date.now() - t });
+      } catch (err) {
+        steps.push({ step: "json", ok: false, ms: Date.now() - t, detail: `${err instanceof AppError ? err.code : ""} ${redact(lastError)}` });
+      }
+      const allOk = steps.every((x) => x.ok || x.step === "list-models" || x.step.startsWith("generate:"));
+      return { ok: allOk, model, baseUrl: config.baseUrl ? "custom" : undefined, steps };
     } catch (err) {
       steps.push({ step: `generate:${model}`, ok: false, ms: Date.now() - t, status: apiStatus(err), detail: redact(err instanceof Error ? `${err.name}: ${err.message}` : String(err)) });
     }
