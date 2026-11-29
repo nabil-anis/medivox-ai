@@ -154,8 +154,23 @@
     opacity: 0.35;
   }
   .text-gradient {
-    color: var(--accent-ink);
+    background: linear-gradient(100deg, #6d28d9 0%, #c026d3 40%, #e11d48 70%, #ea580c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     font-style: italic;
+  }
+  :root[data-theme="dark"] .text-gradient {
+    background: linear-gradient(100deg, #c4b5fd 0%, #f0abfc 40%, #fda4af 70%, #fdba74 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  /* Page headlines carry the four colours. */
+  main h1.display:not(.plain) {
+    background: linear-gradient(100deg, var(--text) 0%, var(--text) 45%, #7c3aed 70%, #db2777 88%, #ea580c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   /* Serif headlines. */
   .display {
@@ -275,8 +290,8 @@
   border-radius: 56px 56px 8px 8px;
   background:
     radial-gradient(120% 70% at 30% 18%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 42%),
-    linear-gradient(90deg, #1f4d38 0%, #3f8a66 45%, #2f6b4f 75%, #1a4230 100%);
-  box-shadow: inset 0 -6px 14px rgb(15 40 28 / 0.35);
+    linear-gradient(90deg, #3b0764 0%, #8b5cf6 45%, #6d28d9 75%, #2e1065 100%);
+  box-shadow: inset 0 -6px 14px rgb(30 10 60 / 0.4);
 }
 .capsule-bottom {
   bottom: 0;
@@ -290,7 +305,7 @@
   position: absolute;
   inset: 14% -30%;
   border-radius: 9999px;
-  background: radial-gradient(closest-side, rgb(47 107 79 / 0.3), transparent);
+  background: radial-gradient(closest-side, rgb(124 58 237 / 0.35), transparent);
   filter: blur(18px);
   will-change: transform, opacity;
 }
@@ -542,3 +557,61 @@ h2 {
 .pill3d-top { top: 0; border-radius: 999px 999px 10px 10px; box-shadow: inset 0 -8px 16px rgb(0 0 0 / 0.25); }
 .pill3d-bottom { bottom: 0; border-radius: 10px 10px 999px 999px; box-shadow: inset 0 8px 14px rgb(0 0 0 / 0.08); }
 @keyframes pill3d-bob { 0%, 100% { transform: translateY(0) rotateY(0deg); } 50% { transform: translateY(-14px) rotateY(20deg); } }
+
+/* ---------- Energy ---------- */
+.cursor-glow {
+  background: radial-gradient(closest-side, rgb(168 85 247 / 0.16), rgb(236 72 153 / 0.08) 45%, transparent 70%);
+  will-change: transform;
+}
+:root[data-theme="dark"] .cursor-glow {
+  background: radial-gradient(closest-side, rgb(168 85 247 / 0.22), rgb(59 130 246 / 0.1) 45%, transparent 70%);
+}
+/* The home hero: a living gradient (blurred blobs drift on transform only). */
+.hero-vivid {
+  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 30%, #7e22ce 55%, #be185d 80%, #c2410c 100%);
+  isolation: isolate;
+}
+.hero-vivid .blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.75;
+  will-change: transform;
+  z-index: -1;
+}
+.hero-vivid .blob-a { width: 46%; aspect-ratio: 1; left: -8%; top: -18%; background: #2563eb; animation: blob-a 16s ease-in-out infinite alternate; }
+.hero-vivid .blob-b { width: 40%; aspect-ratio: 1; right: -6%; top: 10%; background: #f97316; animation: blob-b 19s ease-in-out infinite alternate; }
+.hero-vivid .blob-c { width: 38%; aspect-ratio: 1; left: 30%; bottom: -30%; background: #ec4899; animation: blob-c 22s ease-in-out infinite alternate; }
+.hero-vivid .blob-d { width: 26%; aspect-ratio: 1; left: 52%; top: -12%; background: #06b6d4; opacity: 0.55; animation: blob-a 25s ease-in-out infinite alternate-reverse; }
+@keyframes blob-a { to { transform: translate3d(12%, 18%, 0) scale(1.15); } }
+@keyframes blob-b { to { transform: translate3d(-16%, 12%, 0) scale(0.9); } }
+@keyframes blob-c { to { transform: translate3d(10%, -20%, 0) scale(1.1); } }
+.hero-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* Filled tool cards. */
+.tool-card {
+  color: #fff;
+  background: linear-gradient(150deg, var(--from), var(--to));
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 30px 60px -30px var(--to);
+  transition: box-shadow 0.4s;
+}
+.tool-card:hover {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 40px 80px -30px var(--to);
+}
+.tool-card .sheen {
+  background: radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.28), transparent 50%);
+}
+.chai-steam::before, .chai-steam::after {
+  content: ""; position: absolute; left: 40%; top: -18px; width: 6px; height: 22px; border-radius: 9999px;
+  background: rgb(150 150 150 / 0.5); animation: steam 1.4s ease-out infinite;
+}
+.chai-steam::after { left: 58%; animation-delay: 0.5s; }
+@keyframes steam { from { transform: translateY(0) scaleY(0.6); opacity: 0.8; } to { transform: translateY(-26px) scaleY(1.2); opacity: 0; } }

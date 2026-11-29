@@ -37,8 +37,8 @@ test("home: four tools, each with its own colour", async ({ page }) => {
   await open(page, "/");
   for (const id of ["row-noor", "row-medicines", "row-lab", "row-voice"]) await expect(page.getByTestId(id)).toBeVisible();
   await expect(page.getByTestId("system-trace")).toHaveCount(0);
-  const borders = await Promise.all(["row-noor", "row-medicines", "row-lab", "row-voice"].map((id) => page.getByTestId(id).evaluate((el) => getComputedStyle(el).borderTopColor)));
-  expect(new Set(borders).size).toBe(4);
+  const fills = await Promise.all(["row-noor", "row-medicines", "row-lab", "row-voice"].map((id) => page.getByTestId(id).evaluate((el) => getComputedStyle(el).backgroundImage)));
+  expect(new Set(fills).size).toBe(4);
   await page.getByTestId("row-lab").click();
   await expect(page).toHaveURL(/\/lab/);
 });

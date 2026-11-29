@@ -30,7 +30,7 @@ export function Tilt({ children, className = "", max = 9, glare = true, style }:
   const rotateX = useTransform(sy, [0, 1], [max, -max]);
   const gx = useTransform(sx, (v) => `${v * 100}%`);
   const gy = useTransform(sy, (v) => `${v * 100}%`);
-  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, rgb(255 255 255 / 0.28), transparent 45%)`;
+  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, rgb(255 255 255 / 0.16), transparent 45%)`;
   const active = fine && !reduced;
 
   return (
@@ -52,7 +52,7 @@ export function Tilt({ children, className = "", max = 9, glare = true, style }:
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
     >
       {children}
-      {glare && active && <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] mix-blend-soft-light" style={{ background: glareBg }} />}
+      {glare && active && <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: glareBg }} />}
     </motion.div>
   );
 }

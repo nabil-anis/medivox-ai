@@ -385,11 +385,10 @@ flowchart TB
 
 ## Visual language
 
-- **Type**: Fraunces (variable, "soft" axis) for display, Plus Jakarta Sans for text, monospace only for code-like values. Warm paper (#F1EEE6) and ink.
-- **Depth**: cards tilt toward the pointer with a moving glare and layered content (`Tilt`, `.depth-1/2/3`); sections un-tilt into place on scroll (`Reveal`); the home hero is a 3D field of tool-coloured capsules that follows the pointer and scroll; primary buttons press down like keys.
-- **Transitions**: opening a tool grows a disc of its colour from the tap point (`PortalLink`), pages enter with a 3D swing (`app/template.tsx`), checker and voice steps flip, the mobile menu flips in. Pointer tilt only on precise pointers; everything respects reduced motion.
-- **Four tool colours**: purple (Noor), red (medicine checker), blue (interaction lab), orange (voice health). Each tool card and Lab panel carries its colour as a 1.5 px outline, a faint tint, its icon and its links (`.tone-card` with `--tone`). All four pass WCAG AA as text in light and dark.
-- **Spectrum rule**: a short purple-blue-red-orange line under each page title.
-- **Severity**: clinical red and amber, always with a word and an icon.
-- **No filler**: no fake status panels or decorative consoles; the only console is the Lab's real engine trace.
-- **Noor**: a two-tone green and cream capsule that floats, splits apart with the voices, and spins while thinking.
+- **Energy first**: the home hero is a living gradient (indigo, violet, magenta, orange, with drifting blue, pink and cyan light) under a real WebGL scene of glossy clear-coated capsules (react-three-fiber, code-generated studio lighting). Capsules float, turn toward the pointer, swell on hover and spin when clicked. The scene loads after first paint and stops rendering off screen.
+- **Four tool colours** as solid gradient cards with white text: violet Noor, red-magenta checker, blue-cyan lab, burnt-orange voice (all ≥ 4.5:1). The same colours outline the Lab panels and architecture layers.
+- **Type**: Fraunces display (soft axis), Plus Jakarta Sans text. Page headlines fade into violet, pink and orange; italic accents use the full gradient.
+- **Smoothness**: Lenis momentum scrolling on one requestAnimationFrame loop (runs at the display's refresh rate, e.g. 120 Hz); animation is transform and opacity only; no blend modes or animated filters.
+- **Depth and transitions**: cards tilt with glare and layered content; colour-portal transition when opening a tool; 3D page entrances; headline words spring up one by one; scroll reveals; flipping checker steps; a colour light trails the cursor.
+- **Easter eggs**: the Konami code or typing "medivox" makes capsules rain; typing "chai" brings a chai break with a real tip; five quick taps on the logo reveal Noor's secret.
+- Reduced motion turns all of this off; touch devices skip pointer effects.

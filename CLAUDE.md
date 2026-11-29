@@ -21,7 +21,7 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 - See `docs/AGENT.md`.
 
 ## Design
-- Paper and ink with Newsreader headlines; four tool colours (purple Noor, red checker, blue lab, orange voice) as card outlines via `.tone-card`. No filler panels, no sidebar, no chat history, no 3D. See `docs/DESIGN.md`.
+- Energetic: vivid gradient hero with a WebGL capsule scene (`components/fx/CapsuleScene.tsx`), solid gradient tool cards (violet Noor, red checker, blue lab, orange voice), Fraunces + Plus Jakarta Sans, Lenis smooth scroll, 3D tilt and portal transitions, Easter eggs (`components/fx`). Keep animation transform/opacity only and respect reduced motion. See `docs/DESIGN.md`.
 
 ## Pharmacology engine
 - `lib/pharm`: curated knowledge base (`kb.ts`), deterministic explainable rules (`engine.ts`), dose clock with Ramadan mode (`schedule.ts`), reference benchmark (`benchmark.ts`). Runs on the device. Pages: `/lab`, `/evidence`.

@@ -3,9 +3,11 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { EasterEggs, fireEgg } from "./fx/EasterEggs";
+import { CursorGlow, SmoothScroll } from "./fx/Motion";
 import { PortalProvider } from "./fx/PortalTransition";
 import { OfflineBanner } from "./OnlineProvider";
 import { ProfileSwitcher } from "./profiles/ProfileSwitcher";
@@ -138,6 +140,7 @@ function Header() {
   const { t } = useI18n();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
+  const taps = useRef<number[]>([]);
   return (
     <header className="no-print fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="glass-strong mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full ps-4 pe-1.5 sm:ps-5">
@@ -145,6 +148,15 @@ function Header() {
           href="/"
           aria-label={t("nav.home")}
           className="flex min-h-11 shrink-0 items-center"
+          onClick={() => {
+            // Easter egg: five quick taps on the logo.
+            const now = Date.now();
+            taps.current = [...taps.current.filter((x) => now - x < 2000), now];
+            if (taps.current.length >= 5) {
+              taps.current = [];
+              fireEgg("logo");
+            }
+          }}
         >
           <Logo />
         </Link>
@@ -242,7 +254,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   return (
     <PortalProvider>
-      <div className="flex min-h-dvh flex-col overflow-x-clip">
+      <SmoothScroll />
+      <CursorGlow />
+      <EasterEggs />
+      <div className="relative z-[1] flex min-h-dvh flex-col overflow-x-clip">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2"
