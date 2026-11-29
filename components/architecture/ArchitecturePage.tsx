@@ -8,9 +8,10 @@ import { SUBSTANCES } from "@/lib/pharm/kb";
 
 type Node = { title: MessageKey; text: MessageKey; tag: string };
 
-const LAYERS: { title: MessageKey; dark?: boolean; nodes: Node[] }[] = [
+const LAYERS: { title: MessageKey; tone: string; nodes: Node[] }[] = [
   {
     title: "arch.device",
+    tone: "var(--tone-blue)",
     nodes: [
       { title: "arch.d.ui", text: "arch.d.uiT", tag: "react" },
       { title: "arch.d.engine", text: "arch.d.engineT", tag: "lib/pharm" },
@@ -21,6 +22,7 @@ const LAYERS: { title: MessageKey; dark?: boolean; nodes: Node[] }[] = [
   },
   {
     title: "arch.server",
+    tone: "var(--tone-purple)",
     nodes: [
       { title: "arch.s.proxy", text: "arch.s.proxyT", tag: "proxy.ts" },
       { title: "arch.s.token", text: "arch.s.tokenT", tag: "/api/live-token" },
@@ -30,7 +32,7 @@ const LAYERS: { title: MessageKey; dark?: boolean; nodes: Node[] }[] = [
   },
   {
     title: "arch.external",
-    dark: true,
+    tone: "var(--tone-red)",
     nodes: [
       { title: "arch.e.live", text: "arch.e.liveT", tag: "wss" },
       { title: "arch.e.flash", text: "arch.e.flashT", tag: "https" },
@@ -54,6 +56,7 @@ export function ArchitecturePage() {
       <header className="max-w-3xl">
         <p className="eyebrow">{t("arch.eyebrow")}</p>
         <h1 className="display mt-3 text-[3rem] sm:text-[4.4rem]">{t("arch.title")}</h1>
+        <div className="spectrum mt-4 w-24" aria-hidden="true" />
         <p className="mt-4 text-lg leading-relaxed text-muted">{t("arch.sub")}</p>
       </header>
 
@@ -65,23 +68,24 @@ export function ArchitecturePage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: li * 0.1, type: "spring", stiffness: 200, damping: 26 }}
-            className={`relative rounded-[28px] p-6 ${layer.dark ? "terminal" : "glass"}`}
+            className="tone-card relative rounded-[28px] p-6"
+            style={{ "--tone": layer.tone } as React.CSSProperties}
           >
-            <p className={`eyebrow ${layer.dark ? "text-[var(--term-ok)]" : ""}`}>
+            <p className="eyebrow">
               0{li + 1} · {t(layer.title)}
             </p>
             <ul className="mt-5 space-y-3">
               {layer.nodes.map((n) => (
-                <li key={n.title} className={`rounded-2xl border p-4 ${layer.dark ? "border-white/10" : "border-border bg-bg/60"}`}>
+                <li key={n.title} className="rounded-2xl border border-border bg-card p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <p className={`font-serif text-lg leading-tight ${layer.dark ? "text-[var(--term-text)]" : ""}`} style={layer.dark ? { fontFamily: "var(--font-display)", fontSize: "1.15rem" } : undefined}>
+                    <p className="font-serif text-lg leading-tight">
                       {t(n.title)}
                     </p>
-                    <span className={`mono shrink-0 text-[0.65rem] ${layer.dark ? "text-[var(--term-dim)]" : "text-muted"}`} dir="ltr">
+                    <span className="mono shrink-0 text-[0.65rem] tone-ink" dir="ltr">
                       {n.tag}
                     </span>
                   </div>
-                  <p className={`mt-1.5 text-sm leading-relaxed ${layer.dark ? "text-[var(--term-dim)]" : "text-muted"}`} style={layer.dark ? { fontFamily: "var(--font-sans)" } : undefined}>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     {t(n.text, params)}
                   </p>
                 </li>

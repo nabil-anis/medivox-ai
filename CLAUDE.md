@@ -21,7 +21,7 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 - See `docs/AGENT.md`.
 
 ## Design
-- "Apothecary instrument": paper and ink, Newsreader serif headlines, JetBrains Mono labels, live engine consoles, Rx green signal colour, Noor as a reactive capsule. No sidebar, no chat history, no 3D. See `docs/DESIGN.md`.
+- Paper and ink with Newsreader headlines; four tool colours (purple Noor, red checker, blue lab, orange voice) as card outlines via `.tone-card`. No filler panels, no sidebar, no chat history, no 3D. See `docs/DESIGN.md`.
 
 ## Pharmacology engine
 - `lib/pharm`: curated knowledge base (`kb.ts`), deterministic explainable rules (`engine.ts`), dose clock with Ramadan mode (`schedule.ts`), reference benchmark (`benchmark.ts`). Runs on the device. Pages: `/lab`, `/evidence`.

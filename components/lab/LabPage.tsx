@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { analyse, overall, RULE_COUNT } from "@/lib/pharm/engine";
-import { findSubstance, searchSubstances, SUBSTANCES } from "@/lib/pharm/kb";
+import { findSubstance, searchSubstances } from "@/lib/pharm/kb";
 import { buildSchedule } from "@/lib/pharm/schedule";
 import { useActiveProfile } from "@/lib/store/store";
 import { CloseIcon, PlusIcon, SparkIcon } from "../ui/icons";
@@ -89,6 +89,7 @@ function Lab({ initial }: { initial: string[] }) {
       <header className="max-w-3xl">
         <p className="eyebrow">{t("lab.eyebrow")}</p>
         <h1 className="display mt-3 text-[3rem] sm:text-[4.6rem]">{t("lab.title")}</h1>
+        <div className="spectrum mt-4 w-24" aria-hidden="true" />
         <p className="mt-4 text-lg leading-relaxed text-muted">{t("lab.sub")}</p>
       </header>
 
@@ -201,25 +202,22 @@ function Lab({ initial }: { initial: string[] }) {
               </div>
             ))}
           </dl>
-          <p className="mono mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" /> engine v1 · {SUBSTANCES.length} substances · {RULE_COUNT} rules · 5 CYP450 enzymes
-          </p>
         </div>
         <Terminal lines={result.log} title={t("lab.console")} count={t("lab.lines", { n: String(result.log.length) })} />
       </section>
 
       {/* Visualisations */}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel title={t("lab.network")} help={t("lab.networkHelp")}>
+        <Panel title={t("lab.network")} help={t("lab.networkHelp")} tone="var(--tone-purple)">
           <NetworkGraph substances={result.substances} findings={result.findings} />
         </Panel>
-        <Panel title={t("lab.body")} help={t("lab.bodyHelp")}>
+        <Panel title={t("lab.body")} help={t("lab.bodyHelp")} tone="var(--tone-red)">
           <BodyMap findings={result.findings} />
         </Panel>
-        <Panel title={t("lab.radar")} help={t("lab.radarHelp")}>
+        <Panel title={t("lab.radar")} help={t("lab.radarHelp")} tone="var(--tone-blue)">
           <Radar scores={result.scores} />
         </Panel>
-        <Panel title={t("lab.enzymes")} help={t("lab.enzymesHelp")}>
+        <Panel title={t("lab.enzymes")} help={t("lab.enzymesHelp")} tone="var(--tone-orange)">
           <EnzymeMap substances={result.substances} findings={result.findings} />
         </Panel>
       </div>

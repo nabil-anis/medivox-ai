@@ -8,9 +8,9 @@ import type { Substance } from "@/lib/pharm/kb";
 export const SEV_COLOR: Record<Severity, string> = { severe: "var(--danger)", moderate: "var(--warn)", mild: "var(--muted)" };
 const RANK: Record<Severity, number> = { mild: 1, moderate: 2, severe: 3 };
 
-export function Panel({ title, help, children, className = "" }: { title: string; help?: string; children: React.ReactNode; className?: string }) {
+export function Panel({ title, help, children, className = "", tone }: { title: string; help?: string; children: React.ReactNode; className?: string; tone?: string }) {
   return (
-    <section className={`glass min-w-0 rounded-[28px] p-6 ${className}`}>
+    <section className={`${tone ? "tone-card" : "glass"} min-w-0 rounded-[28px] p-6 ${className}`} style={tone ? ({ "--tone": tone } as React.CSSProperties) : undefined}>
       <h2 className="eyebrow">{title}</h2>
       {help && <p className="mt-1 text-sm text-muted">{help}</p>}
       <div className="mt-4">{children}</div>

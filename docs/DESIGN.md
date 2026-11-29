@@ -383,10 +383,11 @@ flowchart TB
 - **Motion**: spring transitions (Motion), shared-element active indicators (`layoutId`), staggered reveals; only `transform` and `opacity` animate; first page paint is never hidden behind an animation; 3D pauses when off-screen.
 
 
-## Visual language: "apothecary instrument"
+## Visual language
 
-- **Idea**: MediVox looks like a working clinical instrument, not a marketing page. Warm paper (#F1EEE6) and ink (#1B1A17), a serif for headlines (Newsreader), monospace for every measured value and label (JetBrains Mono), and live engine consoles that show real work as it happens.
-- **Signal colour**: Rx green (#2F6B4F). Severity uses clinical red (#B42318) and amber (#8A5000), always with a word and an icon.
-- **Surfaces**: solid paper cards with a hairline edge; dark "terminal" panels for traces and the external-services layer; a floating pill nav.
-- **Noor**: a two-tone Rx-green and cream capsule that floats, splits apart with the voices, and spins while thinking.
-- **Pages**: Home is a live system (status, metrics, a boot trace running the engine self-test, tier cards). Lab and Evidence show the engine's reasoning and its benchmark. "How it works" is an architecture schematic (the 3D model was removed).
+- **Base**: warm paper (#F1EEE6) and ink, a serif for headlines (Newsreader), Inter for text, monospace only for code-like values.
+- **Four tool colours**: purple (Noor), red (medicine checker), blue (interaction lab), orange (voice health). Each tool card and Lab panel carries its colour as a 1.5 px outline, a faint tint, its icon and its links (`.tone-card` with `--tone`). All four pass WCAG AA as text in light and dark.
+- **Spectrum rule**: a short purple-blue-red-orange line under each page title.
+- **Severity**: clinical red and amber, always with a word and an icon.
+- **No filler**: no fake status panels or decorative consoles; the only console is the Lab's real engine trace.
+- **Noor**: a two-tone green and cream capsule that floats, splits apart with the voices, and spins while thinking.

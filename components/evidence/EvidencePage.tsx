@@ -9,6 +9,7 @@ import { CheckIcon, CloseIcon, ResetIcon } from "../ui/icons";
 
 const sevLabel: Record<Expected, MessageKey> = { none: "lab.sev.none", mild: "lab.sev.mild", moderate: "lab.sev.moderate", severe: "lab.sev.severe" };
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+const TONES = ["var(--tone-purple)", "var(--tone-blue)", "var(--tone-red)", "var(--tone-orange)", "var(--accent-ink)"];
 
 export function EvidencePage() {
   const { t } = useI18n();
@@ -30,15 +31,16 @@ export function EvidencePage() {
       <header className="max-w-3xl">
         <p className="eyebrow">{t("ev.eyebrow")}</p>
         <h1 className="display mt-3 text-[2.8rem] sm:text-[4.2rem]">{t("ev.title")}</h1>
+        <div className="spectrum mt-4 w-24" aria-hidden="true" />
         <p className="mt-4 text-lg leading-relaxed text-muted">{t("ev.sub", { n: String(REFERENCE.length) })}</p>
       </header>
 
       <section className="glass mt-10 rounded-[32px] p-6 lg:p-8" aria-label={t("ev.eyebrow")}>
         <dl className="grid grid-cols-2 gap-6 sm:grid-cols-5">
           {metrics.map(([k, h, v], i) => (
-            <motion.div key={`${k}-${run}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+            <motion.div key={`${k}-${run}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} style={{ "--tone": TONES[i % TONES.length] } as React.CSSProperties}>
               <dt className="eyebrow text-[0.65rem]">{t(k)}</dt>
-              <dd className="mt-1 font-serif text-[2.6rem] leading-none" dir="ltr" data-testid={`metric-${k}`}>
+              <dd className="tone-ink mt-1 font-serif text-[2.6rem] leading-none" dir="ltr" data-testid={`metric-${k}`}>
                 {v}
               </dd>
               <p className="mt-2 text-xs text-muted">{t(h)}</p>

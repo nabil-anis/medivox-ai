@@ -43,6 +43,11 @@
   --term-match: #f08a6c;
   --shadow: 0 1px 0 rgb(27 26 23 / 0.04);
   --shadow-lg: 0 24px 60px -36px rgb(27 26 23 / 0.35);
+  /* Four tool colours (text-safe on paper). */
+  --tone-purple: #6d28d9;
+  --tone-red: #c81e1e;
+  --tone-blue: #1d4ed8;
+  --tone-orange: #b13a0a;
   color-scheme: light;
 }
 
@@ -71,6 +76,10 @@
   --warn: #e7b45b;
   --danger: #f2846f;
   --term-bg: #0b0b09;
+  --tone-purple: #b69cff;
+  --tone-red: #ff8a8a;
+  --tone-blue: #8db4ff;
+  --tone-orange: #ffa66b;
   --shadow: 0 1px 0 rgb(0 0 0 / 0.3);
   --shadow-lg: 0 30px 70px -36px rgb(0 0 0 / 0.8);
   color-scheme: dark;
@@ -146,14 +155,31 @@
     letter-spacing: -0.025em;
     line-height: 1.02;
   }
-  /* Monospace labels for every measured value and section tag. */
+  /* Section labels: small, coloured, sentence case. */
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--tone, var(--accent-ink));
+  }
+  /* A card with its own colour: set --tone on the element. */
+  .tone-card {
+    background: color-mix(in srgb, var(--tone) 5%, var(--card));
+    border: 1.5px solid color-mix(in srgb, var(--tone) 55%, transparent);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, border-color 0.35s;
+  }
+  .tone-card:hover {
+    border-color: var(--tone);
+    box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--tone) 70%, transparent);
+  }
+  .tone-ink {
+    color: var(--tone);
+  }
+  /* The four-colour rule used under headlines. */
+  .spectrum {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--tone-purple), var(--tone-blue) 35%, var(--tone-red) 70%, var(--tone-orange));
   }
   .mono {
     font-family: var(--font-mono);

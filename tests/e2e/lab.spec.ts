@@ -33,10 +33,12 @@ test("evidence: benchmark runs in the browser and shows honest metrics", async (
   await expect(page.getByTestId("ev-cases").locator("tbody tr")).toHaveCount(42);
 });
 
-test("home: live system status and trace from real self-test", async ({ page }) => {
+test("home: four tools, each with its own colour", async ({ page }) => {
   await open(page, "/");
-  await expect(page.getByTestId("system-status")).toHaveText("Online");
-  await expect(page.getByTestId("system-trace")).toContainText("selftest sens 97%");
+  for (const id of ["row-noor", "row-medicines", "row-lab", "row-voice"]) await expect(page.getByTestId(id)).toBeVisible();
+  await expect(page.getByTestId("system-trace")).toHaveCount(0);
+  const borders = await Promise.all(["row-noor", "row-medicines", "row-lab", "row-voice"].map((id) => page.getByTestId(id).evaluate((el) => getComputedStyle(el).borderTopColor)));
+  expect(new Set(borders).size).toBe(4);
   await page.getByTestId("row-lab").click();
   await expect(page).toHaveURL(/\/lab/);
 });
