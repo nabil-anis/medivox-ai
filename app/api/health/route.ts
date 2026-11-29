@@ -4,6 +4,7 @@ import { probeGemini } from "@/lib/gemini/client";
 import { allowRequest } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * Tells the browser whether the AI is configured. Never returns the key.

@@ -98,18 +98,52 @@ async function withModel<T>(where: string, config: GeminiConfig, run: (model: st
   throw lastErr;
 }
 
-/** Tiny live call used by /api/health?probe=1. Returns a short error code, never the key. */
-export async function probeGemini(): Promise<{ ok: boolean; model?: string; error?: string }> {
+export interface ProbeStep {
+  step: string;
+  ok: boolean;
+  ms: number;
+  status?: number | null;
+  detail?: string;
+}
+
+const redact = (m: string) => m.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]").slice(0, 300);
+
+/**
+ * Diagnostic used by /api/health?probe=1. Checks that Google is reachable, lists
+ * the Flash models the key can use, then tries each candidate model once.
+ * Never returns the key; error messages are redacted.
+ */
+export async function probeGemini(): Promise<{ ok: boolean; model?: string; error?: string; baseUrl?: string; steps: ProbeStep[] }> {
+  const steps: ProbeStep[] = [];
+  let config: GeminiConfig;
+  let ai: GoogleGenAI;
   try {
-    const { ai, config } = getClient();
-    const model = await withModel("probe", config, async (m) => {
-      await ai.models.generateContent({ model: m, contents: [{ role: "user", parts: [{ text: "Reply with OK" }] }], config: { abortSignal: AbortSignal.timeout(15_000) } });
-      return m;
-    });
-    return { ok: true, model };
+    ({ ai, config } = getClient());
   } catch (err) {
-    return { ok: false, error: toAppError(err).code };
+    return { ok: false, error: toAppError(err).code, steps };
   }
+  const root = (config.baseUrl ?? "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+  let t = Date.now();
+  try {
+    const res = await fetch(`${root}/v1beta/models?pageSize=200`, { headers: { "x-goog-api-key": config.apiKey }, signal: AbortSignal.timeout(10_000) });
+    const body = (await res.json().catch(() => ({}))) as { models?: { name?: string }[]; error?: { message?: string } };
+    const names = (body.models ?? []).map((m) => (m.name ?? "").replace(/^models\//, "")).filter((n) => /flash/.test(n) && !/tts|image|audio|live|embed/.test(n));
+    steps.push({ step: "list-models", ok: res.ok, ms: Date.now() - t, status: res.status, detail: res.ok ? names.slice(0, 25).join(", ") : redact(body.error?.message ?? "") });
+  } catch (err) {
+    steps.push({ step: "list-models", ok: false, ms: Date.now() - t, detail: redact(err instanceof Error ? `${err.name}: ${err.message}` : String(err)) });
+  }
+  for (const model of [...new Set([config.model, ...FALLBACK_MODELS])]) {
+    t = Date.now();
+    try {
+      await ai.models.generateContent({ model, contents: [{ role: "user", parts: [{ text: "Reply with OK" }] }], config: { abortSignal: AbortSignal.timeout(12_000) } });
+      steps.push({ step: `generate:${model}`, ok: true, ms: Date.now() - t });
+      workingModel = model;
+      return { ok: true, model, baseUrl: config.baseUrl ? "custom" : undefined, steps };
+    } catch (err) {
+      steps.push({ step: `generate:${model}`, ok: false, ms: Date.now() - t, status: apiStatus(err), detail: redact(err instanceof Error ? `${err.name}: ${err.message}` : String(err)) });
+    }
+  }
+  return { ok: false, error: "all_models_failed", baseUrl: config.baseUrl ? "custom" : undefined, steps };
 }
 
 function isTemporary(err: unknown): boolean {
