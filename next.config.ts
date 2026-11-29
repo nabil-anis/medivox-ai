@@ -16,6 +16,8 @@ const apiCsp = { key: "Content-Security-Policy", value: "default-src 'none'; fra
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Short commit id shown in the footer, so anyone can tell which version they are using.
+  env: { NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7) },
   turbopack: {
     rules: {
       "*.css": {

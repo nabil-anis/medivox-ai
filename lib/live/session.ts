@@ -2,8 +2,6 @@
 
 import type { LiveServerMessage, Session } from "@google/genai";
 import { detectEmergency } from "../safety";
-import { LabelPrefetcher } from "./prefetch";
-import { LIVE_TOOL_NAME, type LabelsResponse } from "./shared";
 
 export type LiveStatus = "idle" | "connecting" | "listening" | "speaking" | "checking" | "error";
 export type LiveErrorCode = "mic" | "network" | "token" | "closed" | "unsupported";
@@ -18,7 +16,6 @@ export interface Caption {
 export interface LiveCallbacks {
   onStatus: (s: LiveStatus) => void;
   onCaption: (c: Caption) => void;
-  onLabels: (r: LabelsResponse | null, names: string[]) => void;
   onEmergency: () => void;
   onError: (code: LiveErrorCode, detail?: string) => void;
 }
@@ -67,7 +64,6 @@ export class LiveConversation {
   private muted = false;
   private closedByUser = false;
   private emergencyRaised = false;
-  private prefetch = new LabelPrefetcher();
   private setupDone = false;
   private triedBasic = false;
   private opts: LiveStartOptions | null = null;
@@ -219,7 +215,6 @@ export class LiveConversation {
     const t = text.trim();
     if (!t || !this.session) return;
     this.caption("user", t, true);
-    this.prefetch.observe(t);
     if (detectEmergency(t)) this.raiseEmergency();
     this.session.sendRealtimeInput({ text: t });
   }
@@ -329,31 +324,10 @@ export class LiveConversation {
       }
       if (sc.inputTranscription?.text) {
         this.caption("user", sc.inputTranscription.text);
-        this.prefetch.observe(this.current.user?.text ?? sc.inputTranscription.text);
         if (detectEmergency(this.current.user?.text ?? sc.inputTranscription.text)) this.raiseEmergency();
       }
       if (sc.outputTranscription?.text) this.caption("noor", sc.outputTranscription.text);
       if (sc.turnComplete && this.current.noor) this.caption("noor", "", true);
-    }
-
-    for (const call of m.toolCall?.functionCalls ?? []) {
-      if (call.name !== LIVE_TOOL_NAME) continue;
-      const args = (call.args ?? {}) as { medicines?: unknown; spoken_names?: unknown };
-      const meds = Array.isArray(args.medicines) ? args.medicines.filter((x): x is string => typeof x === "string").slice(0, 6) : [];
-      const spoken = Array.isArray(args.spoken_names) ? args.spoken_names.filter((x): x is string => typeof x === "string") : meds;
-      this.set("checking");
-      let output: unknown;
-      let result: LabelsResponse | null = null;
-      try {
-        // Usually already fetched while the user was speaking, so this resolves at once.
-        result = await this.prefetch.fetch(meds);
-        output = result;
-      } catch {
-        output = { error: "Label warnings are unavailable right now. Answer briefly from well-established pharmacist knowledge without inventing interactions, and suggest confirming with a pharmacist." };
-      }
-      this.cb.onLabels(result, spoken.length ? spoken : meds);
-      this.session?.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response: { output } }] });
-      if (this.status === "checking") this.set("listening");
     }
   }
 }

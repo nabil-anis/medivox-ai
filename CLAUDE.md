@@ -3,7 +3,7 @@
 Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad Imran (S24CSC013).
 
 - The current spec is `docs/MediVox_Project_Spec.md`. The earlier spec, `docs/VitaCheck_Original_Spec.md`, still applies wherever the MediVox spec does not change it (for example the safety rules, openFDA grounding, and quote verification).
-- Where they differ, MediVox wins: 10-second recording, audio is never uploaded, severity is Mild / Moderate / Severe, the routes are `/api/check`, `/api/explain-voice`, `/api/share-card` (plus `/api/identify`, `/api/health`, `/api/live-token`, `/api/labels`).
+- Where they differ, MediVox wins: 10-second recording, audio is never uploaded, severity is Mild / Moderate / Severe, the routes are `/api/check`, `/api/explain-voice`, `/api/share-card` (plus `/api/identify`, `/api/health`, `/api/live-token`).
 
 ## Non-negotiable rules
 - Educational screening tool, not a medical device. Never diagnose, never name a likely disease from a voice sample, never tell a user to start, stop or change a medicine, never say "safe".
@@ -16,7 +16,7 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 
 ## Voice agent (Noor)
 - Real-time Gemini Live session (home page and `/assistant`). `/api/live-token` issues a single-use token with the model, prompt and tool locked in; the key never reaches the browser. Code in `lib/live`.
-- Noor gives a direct verdict with a one-sentence reason, using Gemini's pharmacology knowledge (including foods and herbs), with openFDA label warnings from the `check_medicine_labels` tool added when they exist. No narration, no source talk, no boilerplate disclaimers, doctor referral only when it matters (team decision). Still: never "safe" as a guarantee, never tell someone to stop a prescribed medicine, never invent an interaction. Emergency detection also runs on the device on every transcript.
+- Noor mirrors the Ta'eed assistant: a direct Gemini Live call, no tools, Urdu first with a Pakistani accent, verdict plus one-sentence reason from Gemini's own knowledge. No narration, sources or disclaimers (team decision). Still: never "safe" as a guarantee, never tell someone to stop a prescribed medicine. Emergency detection also runs on the device on every transcript.
 - Live voice is an explicit, consented exception to "audio is never uploaded" (which applies to voice screening). Never store or log it; never send profile names.
 - See `docs/AGENT.md`.
 

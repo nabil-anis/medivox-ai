@@ -1,7 +1,7 @@
 import { expect, test, unexpected } from "./fixtures";
 
 // Noor's real-time voice call against a mock Gemini Live server (fake microphone).
-test("Noor live: hears the question, checks the FDA labels, answers aloud with captions", async ({ page, consoleErrors }) => {
+test("Noor live: hears the question and answers directly, aloud, with captions", async ({ page, consoleErrors }) => {
   await page.goto("/assistant?notour");
   await page.getByTestId("noor-start").click();
   await expect(page.getByTestId("noor-end")).toBeVisible();
@@ -9,12 +9,8 @@ test("Noor live: hears the question, checks the FDA labels, answers aloud with c
   const captions = page.getByTestId("noor-captions");
   await expect(captions).toContainText("Can I take Panadol with warfarin?");
   await expect(captions).toContainText("MOCK_NOOR_REPLY");
-  await expect(captions).toContainText("acetaminophen can raise your INR on warfarin");
+  await expect(captions).toContainText("bleeding ka khatra");
   await expect(captions).not.toContainText("checking");
-  // The label quotes come straight from openFDA (mock), not from the model.
-  const labels = page.getByTestId("noor-labels");
-  await expect(labels).toContainText("Panadol + warfarin");
-  await expect(labels).toContainText("Acetaminophen, especially at doses above 2 g per day");
   await page.getByTestId("noor-end").click();
   await expect(page.getByTestId("noor-start")).toBeVisible();
   expect(unexpected(consoleErrors)).toEqual([]);

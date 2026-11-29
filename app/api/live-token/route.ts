@@ -4,7 +4,7 @@ import { z } from "zod";
 import { enforceRateLimit, errorResponse, readJson } from "@/lib/api";
 import { getGeminiConfig } from "@/lib/config";
 import { AppError } from "@/lib/errors";
-import { DEFAULT_LIVE_MODEL, LIVE_TOOL, liveSystemPrompt } from "@/lib/live/shared";
+import { DEFAULT_LIVE_MODEL, liveSystemPrompt } from "@/lib/live/shared";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +43,6 @@ export async function POST(req: Request) {
           config: {
             responseModalities: [Modality.AUDIO],
             systemInstruction: liveSystemPrompt({ uiLanguage: body.language, ageGroup: body.ageGroup, medicines: body.medicines }),
-            tools: [{ functionDeclarations: [LIVE_TOOL as never] }],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: process.env.GEMINI_LIVE_VOICE?.trim() || "Kore" } } },
             inputAudioTranscription: {},
             outputAudioTranscription: {},

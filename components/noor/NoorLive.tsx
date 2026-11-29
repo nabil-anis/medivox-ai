@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { LiveConversation, type Caption, type LiveErrorCode, type LiveStatus } from "@/lib/live/session";
-import type { LabelsResponse } from "@/lib/live/shared";
 import { useActiveProfile, useData } from "@/lib/store/store";
 import { useReducedMotion } from "../three/hooks";
 import { CloseIcon, MicIcon, MicOffIcon, SendIcon } from "../ui/icons";
@@ -64,58 +63,6 @@ function Capsule({ status, conv }: { status: LiveStatus; conv: React.RefObject<L
   );
 }
 
-function LabelsPanel({ result, names }: { result: LabelsResponse; names: string[] }) {
-  const { t } = useI18n();
-  return (
-    <motion.details
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="group w-full border-t border-border pt-4 text-start"
-      aria-label={t("noor.labels")}
-      data-testid="noor-labels"
-    >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted hover:text-text">
-        <span className="transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90">›</span>
-        {t("noor.sources")}
-        <span className="latin">· {names.join(" + ")}</span>
-      </summary>
-      <p className="eyebrow">{t("noor.labels")}</p>
-      <p className="latin mt-1 text-lg font-semibold tracking-tight">{names.join(" + ")}</p>
-      <ul className="mt-4 space-y-4">
-        {result.mentions.map((m, i) => (
-          <li key={i} className="latin">
-            <p className="text-xs text-muted">
-              <span className="font-medium capitalize text-text">{m.label}</span> · {m.section}
-            </p>
-            <blockquote className="mt-1 border-s-2 border-accent ps-3 text-[0.95rem] leading-relaxed">“{m.quote}”</blockquote>
-          </li>
-        ))}
-        {result.notMentioned.map(([a, b]) => (
-          <li key={`${a}-${b}`} className="text-[0.95rem] text-muted">
-            {t("noor.notMentioned", { a, b })}
-          </li>
-        ))}
-        {result.labels
-          .filter((l) => !l.found)
-          .map((l) => (
-            <li key={l.medicine} className="text-[0.95rem] text-warn">
-              {t("noor.labelNotFound", { name: l.medicine })}
-            </li>
-          ))}
-      </ul>
-      <p className="mt-4 flex flex-wrap gap-x-4 text-xs">
-        {result.labels
-          .filter((l) => l.found && l.url)
-          .map((l) => (
-            <a key={l.medicine} href={l.url} target="_blank" rel="noreferrer" className="latin inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4">
-              {l.title ?? l.medicine}
-            </a>
-          ))}
-      </p>
-    </motion.details>
-  );
-}
-
 function Emergency({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   return (
@@ -151,7 +98,6 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
   const { settings } = useData();
   const [status, setStatus] = useState<LiveStatus>("idle");
   const [captions, setCaptions] = useState<Caption[]>([]);
-  const [labels, setLabels] = useState<{ result: LabelsResponse; names: string[] } | null>(null);
   const [error, setError] = useState<LiveErrorCode | null>(null);
   const [emergency, setEmergency] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -163,7 +109,6 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
 
   const start = useCallback(async () => {
     setError(null);
-    setLabels(null);
     setCaptions([]);
     setMuted(false);
     const c = new LiveConversation({
@@ -174,7 +119,6 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
           const next = i === -1 ? [...prev, cap] : prev.map((p) => (p.id === cap.id ? cap : p));
           return next.slice(-6);
         }),
-      onLabels: (result, names) => result && setLabels({ result, names }),
       onEmergency: () => setEmergency(true),
       onError: (code) => setError(code),
     });
@@ -299,8 +243,6 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
             ))}
           </ol>
         )}
-
-        {labels && <LabelsPanel result={labels.result} names={labels.names} />}
 
         {!active && shown.length === 0 && (
           <div className="w-full">

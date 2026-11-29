@@ -268,7 +268,9 @@ wss.on("connection", (ws, req) => {
     if (asked) return;
     asked = true;
     if (heard) send({ serverContent: { inputTranscription: { text: heard } } });
-    send({ toolCall: { functionCalls: [{ id: "call-1", name: "check_medicine_labels", args: { medicines: ["acetaminophen", "warfarin"], spoken_names: ["Panadol", "warfarin"] } }] } });
+    // Direct answer, no tools (like the Ta'eed assistant).
+    send({ serverContent: { outputTranscription: { text: "MOCK_NOOR_REPLY Panadol aur warfarin saath lena theek nahi. Panadol warfarin ka asar barha sakti hai, is liye bleeding ka khatra hai." }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: pcmTone(400) } }] } } });
+    send({ serverContent: { turnComplete: true } });
   };
   ws.on("message", (raw) => {
     const m = JSON.parse(raw.toString());
@@ -286,12 +288,6 @@ wss.on("connection", (ws, req) => {
       return ask(null);
     }
     if (m.realtimeInput?.audio && ++audioChunks === 8) return ask("Can I take Panadol with warfarin?");
-    if (m.toolResponse) {
-      const out = m.toolResponse.functionResponses?.[0]?.response?.output;
-      const quoted = out?.mentions?.length ? "Be careful: acetaminophen can raise your INR on warfarin." : "These are commonly taken together.";
-      send({ serverContent: { outputTranscription: { text: `MOCK_NOOR_REPLY ${quoted} Please confirm with your pharmacist.` }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: pcmTone(400) } }] } } });
-      send({ serverContent: { turnComplete: true } });
-    }
   });
 });
 

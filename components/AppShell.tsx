@@ -152,7 +152,12 @@ function Footer() {
   return (
     <footer className="no-print mt-auto">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:px-6 md:flex-row md:items-center md:justify-between">
-        <p data-testid="footer">{t("app.footer")}</p>
+        <p>
+          <span data-testid="footer">{t("app.footer")}</span>
+          <span className="latin ms-2 text-xs opacity-60" data-testid="build">
+            v{process.env.NEXT_PUBLIC_BUILD}
+          </span>
+        </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-1">
           {SECONDARY.map((n) => (
             <li key={n.href}>
