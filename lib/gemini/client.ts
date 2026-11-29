@@ -53,7 +53,7 @@ export function toAppError(err: unknown): AppError {
       return new AppError(
         "upstream",
         502,
-        "The Gemini model named in GEMINI_MODEL was not found. Check the model name in .env.local.",
+        "The Gemini model was not found. Set GEMINI_MODEL to a model your key can use (for example gemini-2.5-flash).",
       );
     }
     return new AppError("upstream", 502);
@@ -61,6 +61,55 @@ export function toAppError(err: unknown): AppError {
   if (isTimeoutError(err)) return new AppError("timeout", 504);
   if (isNetworkError(err)) return new AppError("network", 502);
   return new AppError("upstream", 502);
+}
+
+/** Models tried in order when the chosen one is missing; the working one is remembered. */
+const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+let workingModel: string | null = null;
+
+function isModelMissing(err: unknown): boolean {
+  const status = apiStatus(err);
+  const msg = err instanceof Error ? err.message : "";
+  return status === 404 || (status === 400 && /model|not (found|supported)/i.test(msg) && !/api[_ ]?key/i.test(msg));
+}
+
+/** Logs the real cause on the server (never the key) so it shows in Vercel's logs. */
+function logGeminiError(where: string, model: string, err: unknown) {
+  const status = apiStatus(err);
+  const msg = (err instanceof Error ? err.message : String(err)).replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]").slice(0, 400);
+  console.error(`[gemini] ${where} model=${model} status=${status ?? "-"} ${msg}`);
+}
+
+/** Run a call with the configured model, falling back to known models if it does not exist. */
+async function withModel<T>(where: string, config: GeminiConfig, run: (model: string) => Promise<T>): Promise<T> {
+  const candidates = [...new Set([workingModel ?? config.model, config.model, ...FALLBACK_MODELS])];
+  let lastErr: unknown;
+  for (const model of candidates) {
+    try {
+      const out = await run(model);
+      workingModel = model;
+      return out;
+    } catch (err) {
+      lastErr = err;
+      if (!(err instanceof AppError)) logGeminiError(where, model, err);
+      if (!isModelMissing(err)) throw err;
+    }
+  }
+  throw lastErr;
+}
+
+/** Tiny live call used by /api/health?probe=1. Returns a short error code, never the key. */
+export async function probeGemini(): Promise<{ ok: boolean; model?: string; error?: string }> {
+  try {
+    const { ai, config } = getClient();
+    const model = await withModel("probe", config, async (m) => {
+      await ai.models.generateContent({ model: m, contents: [{ role: "user", parts: [{ text: "Reply with OK" }] }], config: { abortSignal: AbortSignal.timeout(15_000) } });
+      return m;
+    });
+    return { ok: true, model };
+  } catch (err) {
+    return { ok: false, error: toAppError(err).code };
+  }
 }
 
 function isTemporary(err: unknown): boolean {
@@ -87,10 +136,10 @@ export async function generateJson<T extends z.ZodType>(opts: JsonCallOptions<T>
   const { ai, config } = getClient();
   const jsonSchema = opts.jsonSchema ?? toGeminiJsonSchema(opts.schema);
   try {
-    return await withRetry(
+    return await withModel("json", config, (model) => withRetry(
       async () => {
         const response = await ai.models.generateContent({
-          model: config.model,
+          model,
           contents: [{ role: "user", parts: opts.parts }],
           config: {
             systemInstruction: opts.system,
@@ -120,7 +169,7 @@ export async function generateJson<T extends z.ZodType>(opts: JsonCallOptions<T>
         return parsed.data;
       },
       { retries: 1, shouldRetry: isTemporary },
-    );
+    ));
   } catch (err) {
     throw toAppError(err);
   }
@@ -162,14 +211,16 @@ export async function streamChat(system: string, contents: Content[]): Promise<A
   let iterator: AsyncIterator<{ text?: string }>;
   let first: IteratorResult<{ text?: string }>;
   try {
-    const stream = await withRetry(
-      () =>
-        ai.models.generateContentStream({
-          model: config.model,
-          contents,
-          config: { systemInstruction: system, temperature: 0.4, abortSignal: controller.signal },
-        }),
-      { retries: 1, shouldRetry: isTemporary },
+    const stream = await withModel("stream", config, (model) =>
+      withRetry(
+        () =>
+          ai.models.generateContentStream({
+            model,
+            contents,
+            config: { systemInstruction: system, temperature: 0.4, abortSignal: controller.signal },
+          }),
+        { retries: 1, shouldRetry: isTemporary },
+      ),
     );
     iterator = stream[Symbol.asyncIterator]();
     first = await iterator.next();
@@ -221,7 +272,8 @@ export async function synthesizeSpeech(text: string, languageCode: string): Prom
     if (!data) return null;
     const rate = Number(/rate=(\d+)/.exec(part?.inlineData?.mimeType ?? "")?.[1]) || 24000;
     return { pcmBase64: data, sampleRate: rate };
-  } catch {
+  } catch (err) {
+    logGeminiError("tts", model, err);
     return null;
   }
 }
