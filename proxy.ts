@@ -12,7 +12,7 @@ export function buildCsp(nonce: string, isDev: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' wss://generativelanguage.googleapis.com",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
@@ -39,7 +39,7 @@ export const config = {
   matcher: [
     {
       // Pages only: not API routes, static files, the service worker or icons.
-      source: "/((?!api|_next/static|_next/image|favicon.ico|sw.js|icons|manifest.webmanifest|recorder-worklet.js).*)",
+      source: "/((?!api|_next/static|_next/image|favicon.ico|sw.js|icons|manifest.webmanifest|recorder-worklet.js|live-worklet.js).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

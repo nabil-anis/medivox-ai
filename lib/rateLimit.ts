@@ -15,6 +15,8 @@ export const RATE_LIMITS = {
   share: { limit: 10, windowSec: 60 },
   agent: { limit: 15, windowSec: 60 },
   health: { limit: 5, windowSec: 60 },
+  live: { limit: 8, windowSec: 60 },
+  labels: { limit: 30, windowSec: 60 },
 } as const;
 export type RateRoute = keyof typeof RATE_LIMITS;
 
@@ -59,7 +61,7 @@ function getUpstash(): Record<RateRoute, Ratelimit> | null {
   const redis = new Redis({ url, token });
   const make = (r: RateRoute) =>
     new Ratelimit({ redis, prefix: `medivox:${r}`, limiter: Ratelimit.slidingWindow(RATE_LIMITS[r].limit, `${RATE_LIMITS[r].windowSec} s`) });
-  upstash = { chat: make("chat"), voice: make("voice"), identify: make("identify"), check: make("check"), share: make("share"), agent: make("agent"), health: make("health") };
+  upstash = { chat: make("chat"), voice: make("voice"), identify: make("identify"), check: make("check"), share: make("share"), agent: make("agent"), health: make("health"), live: make("live"), labels: make("labels") };
   return upstash;
 }
 
