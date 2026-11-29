@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { PortalProvider } from "./fx/PortalTransition";
 import { OfflineBanner } from "./OnlineProvider";
 import { ProfileSwitcher } from "./profiles/ProfileSwitcher";
 import { replayTour } from "./tour/Tour";
@@ -62,21 +63,47 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           transition={{ duration: 0.18 }}
         >
           <div className="flex h-16 items-center justify-between px-5">
-            <Link href="/" onClick={onClose} aria-label={t("nav.home")} className="flex min-h-11 items-center">
+            <Link
+              href="/"
+              onClick={onClose}
+              aria-label={t("nav.home")}
+              className="flex min-h-11 items-center"
+            >
               <Logo />
             </Link>
-            <button type="button" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-subtle" aria-label={t("nav.closeMenu")}>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-subtle"
+              aria-label={t("nav.closeMenu")}
+            >
               <CloseIcon />
             </button>
           </div>
-          <nav aria-label={t("nav.main")} className="flex-1 overflow-y-auto px-5 pb-8">
+          <nav
+            aria-label={t("nav.main")}
+            className="flex-1 overflow-y-auto px-5 pb-8"
+          >
             <ul>
               {PRIMARY.map((n, i) => (
-                <motion.li key={n.href} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i, type: "spring", stiffness: 400, damping: 34 }}>
+                <motion.li
+                  key={n.href}
+                  initial={{ opacity: 0, y: 24, rotateX: -60 }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                  style={{ transformPerspective: 700, transformOrigin: "50% 0%" }}
+                  transition={{
+                    delay: 0.04 * i,
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 34,
+                  }}
+                >
                   <Link
                     href={n.href}
                     onClick={onClose}
-                    aria-current={isActive(pathname, n.href) ? "page" : undefined}
+                    aria-current={
+                      isActive(pathname, n.href) ? "page" : undefined
+                    }
                     className={`flex min-h-16 items-center border-b border-border text-[1.75rem] font-semibold tracking-tight ${isActive(pathname, n.href) ? "text-accent-ink" : ""}`}
                   >
                     {t(n.key)}
@@ -87,7 +114,11 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             <ul className="mt-6 grid grid-cols-2 gap-x-4">
               {SECONDARY.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} onClick={onClose} className="flex min-h-12 items-center text-base text-muted hover:text-text">
+                  <Link
+                    href={n.href}
+                    onClick={onClose}
+                    className="flex min-h-12 items-center text-base text-muted hover:text-text"
+                  >
                     {t(n.key)}
                   </Link>
                 </li>
@@ -110,7 +141,11 @@ function Header() {
   return (
     <header className="no-print fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="glass-strong mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full ps-4 pe-1.5 sm:ps-5">
-        <Link href="/" aria-label={t("nav.home")} className="flex min-h-11 shrink-0 items-center">
+        <Link
+          href="/"
+          aria-label={t("nav.home")}
+          className="flex min-h-11 shrink-0 items-center"
+        >
           <Logo />
         </Link>
         <nav aria-label={t("nav.main")} className="mx-auto hidden md:block">
@@ -125,7 +160,17 @@ function Header() {
                     aria-current={active ? "page" : undefined}
                     className={`relative flex min-h-11 items-center rounded-full px-4 text-[0.95rem] transition-colors ${active ? "font-semibold text-accent-ink" : "text-muted hover:text-text"}`}
                   >
-                    {active && <motion.span layoutId="nav-pill" className="absolute inset-y-1 inset-x-0 rounded-full bg-accent/12 ring-1 ring-accent/20" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                    {active && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-y-1 inset-x-0 rounded-full bg-accent/12 ring-1 ring-accent/20"
+                        transition={{
+                          type: "spring",
+                          stiffness: 500,
+                          damping: 40,
+                        }}
+                      />
+                    )}
                     <span className="relative">{t(n.key)}</span>
                   </Link>
                 </li>
@@ -139,7 +184,13 @@ function Header() {
             <ThemeToggle compact />
           </span>
           <ProfileSwitcher compact />
-          <button type="button" onClick={() => setMenu(true)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-subtle md:hidden" aria-label={t("nav.menu")} aria-expanded={menu}>
+          <button
+            type="button"
+            onClick={() => setMenu(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-subtle md:hidden"
+            aria-label={t("nav.menu")}
+            aria-expanded={menu}
+          >
             <MenuIcon />
           </button>
         </div>
@@ -163,13 +214,21 @@ function Footer() {
         <ul className="flex flex-wrap gap-x-5 gap-y-1">
           {SECONDARY.map((n) => (
             <li key={n.href}>
-              <Link href={n.href} data-tour={n.tour} className="inline-flex min-h-11 items-center hover:text-text">
+              <Link
+                href={n.href}
+                data-tour={n.tour}
+                className="inline-flex min-h-11 items-center hover:text-text"
+              >
                 {t(n.key)}
               </Link>
             </li>
           ))}
           <li>
-            <button type="button" onClick={replayTour} className="inline-flex min-h-11 items-center hover:text-text">
+            <button
+              type="button"
+              onClick={replayTour}
+              className="inline-flex min-h-11 items-center hover:text-text"
+            >
               {t("nav.tour")}
             </button>
           </li>
@@ -182,16 +241,21 @@ function Footer() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
-        {t("app.skip")}
-      </a>
-      <Header />
-      <OfflineBanner />
-      <main id="main" className="flex flex-1 flex-col pt-20 sm:pt-24">
-        {children}
-      </main>
-      <Footer />
-    </div>
+    <PortalProvider>
+      <div className="flex min-h-dvh flex-col overflow-x-clip">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2"
+        >
+          {t("app.skip")}
+        </a>
+        <Header />
+        <OfflineBanner />
+        <main id="main" className="flex flex-1 flex-col pt-20 sm:pt-24">
+          {children}
+        </main>
+        <Footer />
+      </div>
+    </PortalProvider>
   );
 }

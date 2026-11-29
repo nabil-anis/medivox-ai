@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Newsreader, Noto_Naskh_Arabic, Noto_Sans_Arabic } from "next/font/google";
+import { Fraunces, JetBrains_Mono, Noto_Naskh_Arabic, Noto_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { Providers } from "@/components/Providers";
 import { dirFor, isLang, LANG_COOKIE } from "@/lib/i18n";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], display: "swap", style: ["normal", "italic"] });
+// Text: Plus Jakarta Sans. Display: Fraunces (variable optical size and "soft" axis for sculpted headlines).
+const inter = Plus_Jakarta_Sans({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const newsreader = Fraunces({ variable: "--font-newsreader", subsets: ["latin"], display: "swap", style: ["normal", "italic"], axes: ["opsz", "SOFT"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap", weight: ["400", "500"] });
 // Urdu fonts: only downloaded when Urdu (or Arabic) text is actually shown.
 const arabicSans = Noto_Sans_Arabic({ variable: "--font-arabic-sans", subsets: ["arabic"], weight: ["400", "500", "600"], display: "swap", preload: false });

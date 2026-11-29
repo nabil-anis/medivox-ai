@@ -5,6 +5,7 @@ import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { RULE_COUNT } from "@/lib/pharm/engine";
 import { SUBSTANCES } from "@/lib/pharm/kb";
+import { Reveal, Tilt } from "../fx/Tilt";
 
 type Node = { title: MessageKey; text: MessageKey; tag: string };
 
@@ -55,44 +56,76 @@ export function ArchitecturePage() {
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10">
       <header className="max-w-3xl">
         <p className="eyebrow">{t("arch.eyebrow")}</p>
-        <h1 className="display mt-3 text-[3rem] sm:text-[4.4rem]">{t("arch.title")}</h1>
+        <h1 className="display mt-3 text-[3rem] sm:text-[4.4rem]">
+          {t("arch.title")}
+        </h1>
         <div className="spectrum mt-4 w-24" aria-hidden="true" />
-        <p className="mt-4 text-lg leading-relaxed text-muted">{t("arch.sub")}</p>
+        <p className="mt-4 text-lg leading-relaxed text-muted">
+          {t("arch.sub")}
+        </p>
       </header>
 
-      <div className="relative mt-12 grid gap-6 lg:grid-cols-3" data-testid="architecture">
+      <div
+        className="relative mt-12 grid gap-6 lg:grid-cols-3"
+        data-testid="architecture"
+      >
         {LAYERS.map((layer, li) => (
           <motion.section
             key={layer.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{
+              opacity: 0,
+              y: 60,
+              rotateY: li === 0 ? 25 : li === 2 ? -25 : 0,
+              rotateX: 12,
+            }}
+            whileInView={{ opacity: 1, y: 0, rotateY: 0, rotateX: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: li * 0.1, type: "spring", stiffness: 200, damping: 26 }}
+            transition={{
+              delay: li * 0.12,
+              type: "spring",
+              stiffness: 100,
+              damping: 18,
+            }}
             className="tone-card relative rounded-[28px] p-6"
-            style={{ "--tone": layer.tone } as React.CSSProperties}
+            style={
+              {
+                "--tone": layer.tone,
+                transformPerspective: 1200,
+              } as React.CSSProperties
+            }
           >
             <p className="eyebrow">
               0{li + 1} · {t(layer.title)}
             </p>
             <ul className="mt-5 space-y-3">
               {layer.nodes.map((n) => (
-                <li key={n.title} className="rounded-2xl border border-border bg-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="font-serif text-lg leading-tight">
-                      {t(n.title)}
-                    </p>
-                    <span className="mono shrink-0 text-[0.65rem] tone-ink" dir="ltr">
-                      {n.tag}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                    {t(n.text, params)}
-                  </p>
+                <li key={n.title}>
+                  <Tilt max={7} className="rounded-2xl">
+                    <div className="preserve-3d rounded-2xl border border-border bg-card p-4 shadow-[0_18px_30px_-24px_var(--tone)]">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="font-serif text-lg leading-tight">
+                          {t(n.title)}
+                        </p>
+                        <span
+                          className="mono shrink-0 text-[0.65rem] tone-ink"
+                          dir="ltr"
+                        >
+                          {n.tag}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                        {t(n.text, params)}
+                      </p>
+                    </div>
+                  </Tilt>
                 </li>
               ))}
             </ul>
             {li < 2 && (
-              <span className="mono absolute -end-5 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-sm lg:flex rtl:rotate-180" aria-hidden="true">
+              <span
+                className="mono absolute -end-5 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-sm lg:flex rtl:rotate-180"
+                aria-hidden="true"
+              >
                 ⇄
               </span>
             )}
@@ -100,19 +133,30 @@ export function ArchitecturePage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <Reveal className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <section className="glass rounded-[28px] p-6">
           <h2 className="eyebrow">{t("arch.flows")}</h2>
           <ul className="mt-4 space-y-3">
-            {(["arch.f1", "arch.f2", "arch.f3", "arch.f4"] as const).map((k, i) => (
-              <li key={k} className="flex items-center gap-4 border-b border-border pb-3">
-                <span className="mono text-xs text-accent-ink">F{i + 1}</span>
-                <span className="relative h-px w-16 shrink-0 overflow-hidden bg-border" aria-hidden="true">
-                  <span className="flow-dot absolute inset-y-0 w-4 bg-accent" style={{ animationDelay: `${i * 0.4}s` }} />
-                </span>
-                <span>{t(k)}</span>
-              </li>
-            ))}
+            {(["arch.f1", "arch.f2", "arch.f3", "arch.f4"] as const).map(
+              (k, i) => (
+                <li
+                  key={k}
+                  className="flex items-center gap-4 border-b border-border pb-3"
+                >
+                  <span className="mono text-xs text-accent-ink">F{i + 1}</span>
+                  <span
+                    className="relative h-px w-16 shrink-0 overflow-hidden bg-border"
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="flow-dot absolute inset-y-0 w-4 bg-accent"
+                      style={{ animationDelay: `${i * 0.4}s` }}
+                    />
+                  </span>
+                  <span>{t(k)}</span>
+                </li>
+              ),
+            )}
           </ul>
         </section>
         <section className="glass rounded-[28px] p-6">
@@ -128,7 +172,7 @@ export function ArchitecturePage() {
             ))}
           </dl>
         </section>
-      </div>
+      </Reveal>
     </div>
   );
 }

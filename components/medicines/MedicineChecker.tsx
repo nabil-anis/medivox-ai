@@ -175,7 +175,7 @@ export function MedicineChecker({ onComplete, onCancel }: { onComplete: (checkId
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div className="glass rounded-[32px] p-6 sm:p-8" key={phase.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+        <motion.div className="glass rounded-[32px] p-6 sm:p-8" key={phase.name} initial={{ opacity: 0, rotateY: -14, x: 40 }} animate={{ opacity: 1, rotateY: 0, x: 0 }} exit={{ opacity: 0, rotateY: 14, x: -40 }} transition={{ type: "spring", stiffness: 160, damping: 20 }} style={{ transformPerspective: 1200 }}>
           {phase.name === "input" && (
             <div className="space-y-6">
               <p className="max-w-xl text-lg leading-relaxed text-muted">{t("med.intro", { min: LIMITS.minMedicines, max: LIMITS.maxMedicines })}</p>

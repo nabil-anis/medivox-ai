@@ -174,7 +174,7 @@ export function VoiceCheck({ onComplete, onCancel }: { onComplete: (sessionId: s
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={phase.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+        <motion.div key={phase.name} initial={{ opacity: 0, rotateY: -14, x: 40 }} animate={{ opacity: 1, rotateY: 0, x: 0 }} exit={{ opacity: 0, rotateY: 14, x: -40 }} transition={{ type: "spring", stiffness: 160, damping: 20 }} style={{ transformPerspective: 1200 }}>
           {phase.name === "consent" && (
             <div className="space-y-4 text-[0.95rem]">
               <div className="rounded-xl bg-subtle p-4">

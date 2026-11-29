@@ -385,7 +385,9 @@ flowchart TB
 
 ## Visual language
 
-- **Base**: warm paper (#F1EEE6) and ink, a serif for headlines (Newsreader), Inter for text, monospace only for code-like values.
+- **Type**: Fraunces (variable, "soft" axis) for display, Plus Jakarta Sans for text, monospace only for code-like values. Warm paper (#F1EEE6) and ink.
+- **Depth**: cards tilt toward the pointer with a moving glare and layered content (`Tilt`, `.depth-1/2/3`); sections un-tilt into place on scroll (`Reveal`); the home hero is a 3D field of tool-coloured capsules that follows the pointer and scroll; primary buttons press down like keys.
+- **Transitions**: opening a tool grows a disc of its colour from the tap point (`PortalLink`), pages enter with a 3D swing (`app/template.tsx`), checker and voice steps flip, the mobile menu flips in. Pointer tilt only on precise pointers; everything respects reduced motion.
 - **Four tool colours**: purple (Noor), red (medicine checker), blue (interaction lab), orange (voice health). Each tool card and Lab panel carries its colour as a 1.5 px outline, a faint tint, its icon and its links (`.tone-card` with `--tone`). All four pass WCAG AA as text in light and dark.
 - **Spectrum rule**: a short purple-blue-red-orange line under each page title.
 - **Severity**: clinical red and amber, always with a word and an icon.

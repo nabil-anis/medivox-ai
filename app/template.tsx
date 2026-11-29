@@ -8,12 +8,12 @@ import { useEffect } from "react";
 let firstLoad = true;
 
 export default function Template({ children }: { children: React.ReactNode }) {
-  const initial = firstLoad ? false : { opacity: 0, y: 16 };
+  const initial = firstLoad ? false : { opacity: 0, y: 48, rotateX: 9, scale: 0.97 };
   useEffect(() => {
     firstLoad = false;
   }, []);
   return (
-    <motion.div className="flex min-h-0 flex-1 flex-col" initial={initial} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}>
+    <motion.div className="flex min-h-0 flex-1 flex-col" style={{ transformPerspective: 1600, transformOrigin: "50% 0%" }} initial={initial} animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }} transition={{ type: "spring", stiffness: 140, damping: 20, mass: 0.9 }}>
       {children}
     </motion.div>
   );
