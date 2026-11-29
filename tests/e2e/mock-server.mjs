@@ -69,7 +69,6 @@ function systemText(body) {
   return (body.systemInstruction?.parts || []).map((p) => p.text || "").join("\n");
 }
 
-const MEDS = ["panadol", "brufen", "warfarin", "coumadin", "amoxil", "xyzzyplex"];
 
 function handleGenerate(body) {
   const sys = systemText(body);
