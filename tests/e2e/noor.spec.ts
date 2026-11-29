@@ -31,7 +31,8 @@ test("Noor live: typed emergency shows call buttons at once", async ({ page }) =
 
 test("Noor is the home page hero and the other tools are one tap away", async ({ page }) => {
   await page.goto("/?notour");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ask about any two medicines.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("MediVox");
+  await expect(page.getByRole("heading", { name: /Ask about any two medicines/ })).toBeVisible();
   await expect(page.getByTestId("noor-start")).toBeVisible();
   await page.getByTestId("row-medicines").click();
   await expect(page).toHaveURL(/\/medicines/);

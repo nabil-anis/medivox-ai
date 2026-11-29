@@ -2,91 +2,92 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { REFERENCE, runBenchmark } from "@/lib/pharm/benchmark";
+import { RULE_COUNT } from "@/lib/pharm/engine";
+import { SUBSTANCES } from "@/lib/pharm/kb";
+import { DEFAULT_LIVE_MODEL } from "@/lib/live/shared";
 import { useActiveProfile, useData } from "@/lib/store/store";
 import { detectTrends } from "@/lib/trends";
-import { highestSeverity, SeverityBadge } from "../medicines/MedicineResultCard";
 import { NoorLive } from "../noor/NoorLive";
-import { ArrowIcon, CubeIcon, GlobeIcon, LockIcon, MicIcon, PillIcon, ShieldIcon, SparkIcon } from "../ui/icons";
 import { TrendAlertNote } from "../voice/TrendPanel";
 
-type Icon = (p: { size?: number; className?: string }) => React.ReactElement;
+type Line = { time: string; level: "INFO" | "OK" | "WARN"; text: string };
+const stamp = () => new Date().toTimeString().slice(0, 8);
 
-const PROOF: { icon: Icon; title: MessageKey; text: MessageKey }[] = [
-  { icon: SparkIcon, title: "home.proof.live.title", text: "home.proof.live.text" },
-  { icon: ShieldIcon, title: "home.proof.fda.title", text: "home.proof.fda.text" },
-  { icon: GlobeIcon, title: "home.proof.lang.title", text: "home.proof.lang.text" },
-  { icon: LockIcon, title: "home.proof.private.title", text: "home.proof.private.text" },
-];
+/** Boot sequence built from real checks: engine self-test, knowledge base, AI health. */
+function useSystemTrace() {
+  const bench = useMemo(() => runBenchmark(), []);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [ai, setAi] = useState<"checking" | "online" | "offline">("checking");
 
-/* ---------- Feature visuals (decorative, transform/opacity only) ---------- */
-
-function InteractionVisual() {
-  return (
-    <div className="relative flex h-full min-h-56 items-center justify-center" aria-hidden="true">
-      <svg viewBox="0 0 320 180" className="w-full max-w-sm">
-        <defs>
-          <linearGradient id="hv-a" x1="0" x2="1">
-            <stop offset="0" stopColor="#0b6e64" />
-            <stop offset="1" stopColor="#14b8a6" />
-          </linearGradient>
-          <linearGradient id="hv-b" x1="0" x2="1">
-            <stop offset="0" stopColor="#4f46e5" />
-            <stop offset="1" stopColor="#818cf8" />
-          </linearGradient>
-        </defs>
-        <g className="hv-float-a">
-          <rect x="18" y="62" width="104" height="44" rx="22" fill="url(#hv-a)" />
-          <rect x="70" y="62" width="52" height="44" rx="22" fill="#fff" opacity="0.92" />
-          <rect x="70" y="62" width="8" height="44" fill="#fff" opacity="0.92" />
-        </g>
-        <path d="M128 84 C 160 40, 170 128, 200 84" fill="none" stroke="var(--danger)" strokeWidth="3" strokeLinecap="round" className="hv-dash" />
-        <g className="hv-float-b">
-          <rect x="198" y="62" width="104" height="44" rx="22" fill="url(#hv-b)" />
-          <rect x="250" y="62" width="52" height="44" rx="22" fill="#fff" opacity="0.92" />
-          <rect x="250" y="62" width="8" height="44" fill="#fff" opacity="0.92" />
-        </g>
-      </svg>
-      <span className="glass absolute bottom-6 start-1/2 -translate-x-1/2 rounded-full px-4 py-1.5 text-sm font-semibold text-warn rtl:translate-x-1/2">
-        ⚠ Moderate · bleeding risk
-      </span>
-    </div>
-  );
+  useEffect(() => {
+    const queue: Line[] = [
+      { time: stamp(), level: "INFO", text: `medivox  boot · build ${process.env.NEXT_PUBLIC_BUILD ?? "local"}` },
+      { time: stamp(), level: "INFO", text: `kb       loaded ${SUBSTANCES.length} substances · ${SUBSTANCES.filter((s) => s.kind !== "medicine").length} foods/herbs · 5 CYP450 enzymes` },
+      { time: stamp(), level: "INFO", text: `engine   ${RULE_COUNT} rules compiled` },
+      { time: stamp(), level: "INFO", text: `selftest running ${REFERENCE.length} reference combinations…` },
+      { time: stamp(), level: "OK", text: `selftest sens ${(bench.sensitivity * 100).toFixed(0)}% · spec ${(bench.specificity * 100).toFixed(0)}% · κ ${bench.kappa.toFixed(2)} · ${(bench.meanMs * 1000).toFixed(0)} µs/case` },
+      { time: stamp(), level: "INFO", text: "store    local profiles ready · history never leaves device" },
+      { time: stamp(), level: "INFO", text: "csp      nonce policy active · connect-src self + gemini live" },
+    ];
+    let i = 0;
+    const timer = setInterval(() => {
+      const next = queue[i++];
+      if (next) setLines((l) => [...l, { ...next, time: stamp() }]);
+      else clearInterval(timer);
+    }, 180);
+    fetch("/api/health", { cache: "no-store" })
+      .then((r) => r.json() as Promise<{ configured?: boolean }>)
+      .then((h) => {
+        setAi(h.configured ? "online" : "offline");
+        setTimeout(() => setLines((l) => [...l, { time: stamp(), level: h.configured ? "OK" : "WARN", text: h.configured ? `ai       gemini reachable · noor model ${DEFAULT_LIVE_MODEL}` : "ai       not configured · on-device engine only" }]), queue.length * 180 + 120);
+      })
+      .catch(() => setAi("offline"));
+    return () => clearInterval(timer);
+  }, [bench]);
+  return { lines, ai, bench };
 }
 
-function VoiceVisual() {
+function Trace({ lines, title }: { lines: Line[]; title: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" });
+  }, [lines]);
   return (
-    <div className="flex h-full min-h-56 items-center justify-center gap-[6px] px-6" aria-hidden="true">
-      {Array.from({ length: 28 }, (_, i) => (
-        <span
-          key={i}
-          className="hv-eq w-[6px] rounded-full bg-gradient-to-t from-accent to-[#818cf8]"
-          style={{ height: `${28 + ((i * 41) % 60)}%`, animationDelay: `${(i * 83) % 1000}ms` }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function CubeVisual() {
-  return (
-    <div className="flex h-full min-h-56 items-center justify-center" aria-hidden="true">
-      <div className="hv-scene h-28 w-28">
-        <div className="hv-cube">
-          {["front", "back", "right", "left", "top", "bottom"].map((f) => (
-            <span key={f} className={`hv-face hv-${f}`} />
-          ))}
-        </div>
+    <div className="terminal flex h-full min-h-[280px] flex-col overflow-hidden rounded-3xl" dir="ltr" data-testid="system-trace">
+      <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+        <span className="flex items-center gap-2 font-medium">
+          <span className="h-2 w-2 rounded-full bg-[var(--term-ok)]" /> {title}
+        </span>
+        <span className="text-[var(--term-dim)]">{lines.length} lines</span>
+      </div>
+      <div ref={box} className="flex-1 overflow-y-auto px-5 py-3" style={{ maxHeight: 300 }}>
+        {lines.map((l, i) => (
+          <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
+            <span className="shrink-0 text-[var(--term-dim)]">{l.time}</span>
+            <span className="w-9 shrink-0 font-medium" style={{ color: l.level === "OK" ? "var(--term-ok)" : l.level === "WARN" ? "var(--term-warn)" : "var(--term-text)" }}>
+              {l.level}
+            </span>
+            <span className="whitespace-pre-wrap break-words">{l.text}</span>
+          </motion.div>
+        ))}
+        <span className="inline-block h-4 w-2 animate-pulse bg-[var(--term-text)] align-middle" />
       </div>
     </div>
   );
 }
 
-const FEATURES: { href: string; eyebrow: MessageKey; title: MessageKey; text: MessageKey; cta: MessageKey; icon: Icon; visual: () => React.ReactElement; testid: string }[] = [
-  { href: "/medicines", eyebrow: "home.f.med.eyebrow", title: "home.f.med.title", text: "home.f.med.text", cta: "home.f.med.cta", icon: PillIcon, visual: InteractionVisual, testid: "row-medicines" },
-  { href: "/voice", eyebrow: "home.f.voice.eyebrow", title: "home.f.voice.title", text: "home.f.voice.text", cta: "home.f.voice.cta", icon: MicIcon, visual: VoiceVisual, testid: "row-voice" },
-  { href: "/how-it-works", eyebrow: "home.f.how.eyebrow", title: "home.f.how.title", text: "home.f.how.text", cta: "home.f.how.cta", icon: CubeIcon, visual: CubeVisual, testid: "row-how" },
+type Tier = { tag: MessageKey; title: MessageKey; state?: MessageKey; text: MessageKey; bullets: MessageKey[]; cta: MessageKey; href: string; dark?: boolean; testid: string };
+
+const TIERS: Tier[] = [
+  { tag: "h2.t.noor", title: "h2.t.noorTitle", state: "h2.t.noorState", text: "h2.t.noorText", bullets: ["h2.t.noorB1", "h2.t.noorB2", "h2.t.noorB3"], cta: "h2.t.noorCta", href: "/assistant", testid: "row-noor" },
+  { tag: "h2.t.med", title: "h2.t.medTitle", state: "h2.t.medState", text: "h2.t.medText", bullets: ["h2.t.medB1", "h2.t.medB2", "h2.t.medB3"], cta: "h2.t.medCta", href: "/medicines", testid: "row-medicines" },
+  { tag: "h2.t.lab", title: "h2.t.labTitle", state: "h2.t.labState", text: "h2.t.labText", bullets: ["h2.t.labB1", "h2.t.labB2", "h2.t.labB3"], cta: "h2.t.labCta", href: "/lab", testid: "row-lab" },
+  { tag: "h2.t.voice", title: "h2.t.voiceTitle", state: "h2.t.voiceState", text: "h2.t.voiceText", bullets: ["h2.t.voiceB1", "h2.t.voiceB2", "h2.t.voiceB3"], cta: "h2.t.voiceCta", href: "/voice", testid: "row-voice" },
+  { tag: "h2.t.ev", title: "h2.t.evTitle", text: "h2.t.evText", bullets: ["h2.t.evB1", "h2.t.evB2", "h2.t.evB3"], cta: "h2.t.evCta", href: "/evidence", dark: true, testid: "row-evidence" },
 ];
 
 export function HomePage() {
@@ -94,72 +95,94 @@ export function HomePage() {
   const profile = useActiveProfile();
   const { settings } = useData();
   const alerts = settings.trendAlerts ? detectTrends(profile.voiceSessions) : [];
-  const last = profile.checks.find((c) => c.result);
-  const top = last?.result ? highestSeverity(last.result.pairs) : "none";
+  const { lines, ai, bench } = useSystemTrace();
+  const params = { rules: String(RULE_COUNT), n: String(REFERENCE.length) };
+
+  const metrics: [MessageKey, string][] = [
+    ["h2.m.rules", String(RULE_COUNT)],
+    ["h2.m.subs", String(SUBSTANCES.length)],
+    ["h2.m.kappa", bench.kappa.toFixed(2)],
+    ["h2.m.sens", `${Math.round(bench.sensitivity * 100)}%`],
+    ["h2.m.langs", "16"],
+  ];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
       {alerts.length > 0 && (
         <div className="mx-auto mt-2 max-w-3xl">
           <TrendAlertNote alerts={alerts} />
         </div>
       )}
 
-      <div className="pb-16 pt-6 sm:pt-10">
-        <NoorLive variant="hero" />
-      </div>
+      <header className="max-w-3xl pt-6 sm:pt-10">
+        <p className="eyebrow">{t("h2.eyebrow")}</p>
+        <h1 className="display mt-4 flex items-center gap-5 text-[3.6rem] sm:text-[5.6rem]">
+          <span className="h-4 w-4 shrink-0 rounded-full bg-accent sm:h-5 sm:w-5" aria-hidden="true" />
+          {t("h2.title")}
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">{t("h2.sub")}</p>
+      </header>
 
-      {/* What makes it work, in four facts. */}
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t("home.proof.label")}>
-        {PROOF.map((p, i) => (
-          <motion.li
-            key={p.title}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ delay: i * 0.06, type: "spring", stiffness: 260, damping: 28 }}
-            className="glass rounded-3xl p-5"
-          >
-            <p.icon size={20} className="text-accent-ink" />
-            <p className="mt-3 font-semibold tracking-tight">{t(p.title)}</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{t(p.text)}</p>
+      {/* Live system status */}
+      <section className="glass mt-10 grid gap-6 rounded-[32px] p-6 lg:grid-cols-[1fr_1.15fr] lg:p-8" aria-label={t("h2.live")}>
+        <div className="flex flex-col justify-center">
+          <p className="eyebrow">{t("h2.live")}</p>
+          <p className="mt-4 flex items-center gap-4">
+            <span className={`h-3.5 w-3.5 shrink-0 rounded-full ${ai === "checking" ? "animate-pulse bg-muted" : ai === "online" ? "bg-ok" : "bg-warn"}`} />
+            <span className="display text-[2.8rem] sm:text-[3.4rem]" data-testid="system-status">
+              {ai === "online" ? t("h2.online") : ai === "offline" ? t("h2.offline") : t("h2.checking")}
+            </span>
+          </p>
+          <p className="mt-3 max-w-md leading-relaxed text-muted">{ai === "offline" ? t("h2.offlineText") : t("h2.onlineText")}</p>
+          <dl className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-5">
+            {metrics.map(([k, v]) => (
+              <div key={k}>
+                <dt className="eyebrow text-[0.6rem]">{t(k)}</dt>
+                <dd className="mt-1 font-serif text-[1.7rem]" dir="ltr">
+                  {v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mono mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-muted" dir="ltr">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" /> AI: Gemini Live · {DEFAULT_LIVE_MODEL}
+          </p>
+        </div>
+        <Trace lines={lines} title={t("h2.trace")} />
+      </section>
+
+      {/* The tools, as tiers */}
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {TIERS.map((tier, i) => (
+          <motion.li key={tier.href} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, type: "spring", stiffness: 220, damping: 26 }}>
+            <Link
+              href={tier.href}
+              data-testid={tier.testid}
+              className={`group flex h-full flex-col rounded-[26px] p-5 transition-transform duration-300 hover:-translate-y-1 ${tier.dark ? "terminal" : "glass"}`}
+              style={tier.dark ? { fontFamily: "var(--font-sans)", fontSize: "inherit", lineHeight: "inherit" } : undefined}
+            >
+              <span className={`eyebrow text-[0.62rem] ${tier.dark ? "text-[var(--term-dim)]" : "text-muted"}`}>{t(tier.tag)}</span>
+              <span className={`mt-3 font-serif text-[1.65rem] leading-tight ${tier.dark ? "text-[var(--term-text)]" : ""}`}>{t(tier.title)}</span>
+              {tier.state && <span className="mt-1 text-sm font-medium text-accent-ink">{t(tier.state, params)}</span>}
+              <span className={`mt-2 text-sm leading-relaxed ${tier.dark ? "text-[var(--term-dim)]" : "text-muted"}`}>{t(tier.text, params)}</span>
+              <ul className={`mt-4 space-y-1 text-sm ${tier.dark ? "text-[var(--term-text)]" : ""}`}>
+                {tier.bullets.map((b) => (
+                  <li key={b} className="flex gap-2">
+                    <span className={tier.dark ? "text-[var(--term-match)]" : "text-accent-ink"}>—</span>
+                    {t(b)}
+                  </li>
+                ))}
+              </ul>
+              <span className={`mt-auto pt-5 text-sm font-semibold ${tier.dark ? "text-[var(--term-match)]" : "text-accent-ink"}`}>
+                {t(tier.cta)} <span className="inline-block transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">→</span>
+              </span>
+            </Link>
           </motion.li>
         ))}
       </ul>
 
-      {/* Three tools, each shown at full width with its own living visual. */}
-      <section className="py-20" aria-labelledby="tools-title">
-        <h2 id="tools-title" className="display max-w-2xl text-[2rem] sm:text-[2.8rem]">
-          {t("home.tools.title")} <span className="text-gradient">{t("home.tools.titleAccent")}</span>
-        </h2>
-        <ul className="mt-10 space-y-5">
-          {FEATURES.map((f, i) => (
-            <motion.li key={f.href} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ type: "spring", stiffness: 200, damping: 26 }}>
-              <Link href={f.href} data-testid={f.testid} className={`glass group grid overflow-hidden rounded-[32px] transition-transform duration-500 hover:-translate-y-1 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
-                <div className="flex flex-col justify-center p-7 sm:p-10">
-                  <p className="eyebrow flex items-center gap-2 text-accent-ink">
-                    <f.icon size={15} /> {t(f.eyebrow)}
-                  </p>
-                  <p className="mt-3 text-[1.7rem] font-semibold leading-tight tracking-tight sm:text-[2.1rem]">{t(f.title)}</p>
-                  <p className="mt-3 max-w-md leading-relaxed text-muted">{t(f.text)}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 font-semibold text-accent-ink">
-                    {t(f.cta)} <ArrowIcon size={18} className="transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-                  </span>
-                </div>
-                <div className="relative border-t border-border bg-subtle md:border-s md:border-t-0">
-                  <f.visual />
-                </div>
-              </Link>
-            </motion.li>
-          ))}
-        </ul>
-        {last?.result && (
-          <Link href="/medicines" className="glass mt-6 inline-flex min-h-11 flex-wrap items-center gap-3 rounded-full px-5 py-2 text-sm text-muted hover:text-text">
-            <span>{t("home.last")}:</span>
-            <span className="latin font-medium text-text">{last.medicines.map((m) => m.input).join(" + ")}</span>
-            {top !== "none" && <SeverityBadge severity={top} label={t(`res.sev.${top}`)} />}
-          </Link>
-        )}
+      <section className="mt-20 border-t border-border pt-16" aria-label={t("h2.noorSection")}>
+        <NoorLive variant="hero" />
       </section>
     </div>
   );

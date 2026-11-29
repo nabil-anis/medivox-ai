@@ -13,7 +13,7 @@ import { addCheck, enqueue, newId } from "@/lib/store/ops";
 import type { MedicineCheck } from "@/lib/store/schema";
 import { update, useActiveProfile } from "@/lib/store/store";
 import { SAMPLE_MEDICINES } from "@/lib/demo";
-import { StatusStage } from "../three/StatusStage";
+import { StatusStage } from "../ui/StatusStage";
 import { ErrorNote } from "../ui/ErrorNote";
 import { ResultSkeleton } from "../ui/Skeleton";
 import { AlertIcon, CameraIcon, CheckIcon, CloseIcon, PlusIcon, SparkIcon } from "../ui/icons";

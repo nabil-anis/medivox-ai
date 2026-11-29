@@ -26,13 +26,12 @@ for (const lang of ["en", "ur"] as const) {
   });
 }
 
-test("mobile: 3D page starts light and loads 3D on request", async ({ page }) => {
-  await open(page, "/how-it-works");
-  await expect(page.getByTestId("fallback-steps")).toBeVisible();
-  await page.getByTestId("load-3d").click();
-  await expect(page.getByTestId("three-canvas")).toBeVisible();
-  await page.getByRole("button", { name: "Next step", exact: true }).click();
-  await expect(page.getByTestId("step-caption")).toContainText("Step 2 of 4");
+test("mobile: the lab fits the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, "/lab");
+  await expect(page.getByTestId("lab-status")).toHaveText("3 risks found");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 for (const lang of ["en", "ur"] as const) {

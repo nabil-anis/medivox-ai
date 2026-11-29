@@ -18,6 +18,8 @@ import { CloseIcon, MenuIcon } from "./ui/icons";
 const PRIMARY: { href: string; key: MessageKey; tour?: string }[] = [
   { href: "/assistant", key: "nav.noor", tour: "assistant" },
   { href: "/medicines", key: "nav.medicinesShort", tour: "medicines" },
+  { href: "/lab", key: "nav.lab" },
+  { href: "/evidence", key: "nav.evidence" },
   { href: "/voice", key: "nav.voiceShort", tour: "voice" },
   { href: "/how-it-works", key: "nav.howShort" },
 ];
@@ -181,12 +183,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="mesh no-print" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
         {t("app.skip")}
       </a>

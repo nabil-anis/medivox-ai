@@ -14,7 +14,7 @@ import { makeSampleVoice } from "@/lib/sampleVoice";
 import { addVoiceSession, enqueue, newId, updateVoiceSession } from "@/lib/store/ops";
 import type { VoiceSession } from "@/lib/store/schema";
 import { update, useActiveProfile } from "@/lib/store/store";
-import { StatusStage } from "../three/StatusStage";
+import { StatusStage } from "../ui/StatusStage";
 import { ErrorNote } from "../ui/ErrorNote";
 import { ResultSkeleton } from "../ui/Skeleton";
 import { CloseIcon, MicIcon, SparkIcon } from "../ui/icons";

@@ -383,11 +383,10 @@ flowchart TB
 - **Motion**: spring transitions (Motion), shared-element active indicators (`layoutId`), staggered reveals; only `transform` and `opacity` animate; first page paint is never hidden behind an animation; 3D pauses when off-screen.
 
 
-## Visual language: "clinical aqua"
+## Visual language: "apothecary instrument"
 
-- **Palette**: deep pharmacy teal (`--ink` #0A3D38 buttons, `--accent` #0D9488, `--accent-ink` #0A6B62 text) over a soft living colour field of mint, aqua and periwinkle (night: deep teal, blue and violet). A teal to blue to violet gradient marks key headline words.
-- **Material**: Apple-style frosted glass (`.glass`, `.glass-strong`) for the floating pill nav bar, the mobile menu sheet and content panels. The nav floats above the page; `main` is padded so it never hides content.
-- **Noor**: a two-tone capsule (teal and pearl) instead of an abstract orb. It floats when idle, its halves pull apart with the live input and output level, and it spins while label warnings are fetched.
-- **Home**: Noor as the hero, a four-fact strip (real-time voice, FDA labels, Urdu and 15 more, private), then three full-width glass panels with their own living visuals (interacting pills, a voice equaliser, a 3D cube), alternating sides.
-- **Type**: Inter at display sizes (650, -0.035em); Noto Sans Arabic / Noto Naskh Arabic for Urdu.
-- **Motion**: transform and opacity only; spring page transitions; scroll reveals; everything stops with reduced motion.
+- **Idea**: MediVox looks like a working clinical instrument, not a marketing page. Warm paper (#F1EEE6) and ink (#1B1A17), a serif for headlines (Newsreader), monospace for every measured value and label (JetBrains Mono), and live engine consoles that show real work as it happens.
+- **Signal colour**: Rx green (#2F6B4F). Severity uses clinical red (#B42318) and amber (#8A5000), always with a word and an icon.
+- **Surfaces**: solid paper cards with a hairline edge; dark "terminal" panels for traces and the external-services layer; a floating pill nav.
+- **Noor**: a two-tone Rx-green and cream capsule that floats, splits apart with the voices, and spins while thinking.
+- **Pages**: Home is a live system (status, metrics, a boot trace running the engine self-test, tier cards). Lab and Evidence show the engine's reasoning and its benchmark. "How it works" is an architecture schematic (the 3D model was removed).

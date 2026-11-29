@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { HowItWorks } from "@/components/three/HowItWorks";
+import { ArchitecturePage } from "@/components/architecture/ArchitecturePage";
 
-export const metadata: Metadata = { title: "How It Works" };
+export const metadata: Metadata = { title: "How it works" };
 
-export default function HowItWorksPage() {
-  return <HowItWorks />;
+export default function Page() {
+  return <ArchitecturePage />;
 }

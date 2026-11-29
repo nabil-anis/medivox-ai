@@ -21,7 +21,11 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 - See `docs/AGENT.md`.
 
 ## Design
-- "Clinical aqua": deep teal on a soft colour field, frosted glass floating pill nav and panels, Noor shown as a reactive two-tone capsule. No sidebar, no chat history, no bottom tab bar. See `docs/DESIGN.md`.
+- "Apothecary instrument": paper and ink, Newsreader serif headlines, JetBrains Mono labels, live engine consoles, Rx green signal colour, Noor as a reactive capsule. No sidebar, no chat history, no 3D. See `docs/DESIGN.md`.
+
+## Pharmacology engine
+- `lib/pharm`: curated knowledge base (`kb.ts`), deterministic explainable rules (`engine.ts`), dose clock with Ramadan mode (`schedule.ts`), reference benchmark (`benchmark.ts`). Runs on the device. Pages: `/lab`, `/evidence`.
+- When adding knowledge, cite the standard source (ACB scale, CredibleMeds, FDA CYP tables, BNF/Stockley's) and add a unit test. Never tune the engine to hide a benchmark miss.
 
 ## Commands
 `npm run dev` · `npm run verify` (lint, types, unit tests, build, bundle key check, e2e).

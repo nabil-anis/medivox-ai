@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Naskh_Arabic, Noto_Sans_Arabic } from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader, Noto_Naskh_Arabic, Noto_Sans_Arabic } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { Providers } from "@/components/Providers";
 import { dirFor, isLang, LANG_COOKIE } from "@/lib/i18n";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], display: "swap", style: ["normal", "italic"] });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap", weight: ["400", "500"] });
 // Urdu fonts: only downloaded when Urdu (or Arabic) text is actually shown.
 const arabicSans = Noto_Sans_Arabic({ variable: "--font-arabic-sans", subsets: ["arabic"], weight: ["400", "500", "600"], display: "swap", preload: false });
 const naskh = Noto_Naskh_Arabic({ variable: "--font-naskh", subsets: ["arabic"], weight: ["400", "600"], display: "swap", preload: false });
@@ -24,8 +26,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FBFAF8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0B0C" },
+    { media: "(prefers-color-scheme: light)", color: "#F1EEE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#12110E" },
   ],
 };
 
@@ -38,7 +40,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const cookieLang = (await cookies()).get(LANG_COOKIE)?.value;
   const lang = isLang(cookieLang) ? cookieLang : "en";
   return (
-    <html lang={lang} dir={dirFor(lang)} className={`${inter.variable} ${arabicSans.variable} ${naskh.variable} antialiased`} suppressHydrationWarning>
+    <html lang={lang} dir={dirFor(lang)} className={`${inter.variable} ${newsreader.variable} ${jetbrains.variable} ${arabicSans.variable} ${naskh.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

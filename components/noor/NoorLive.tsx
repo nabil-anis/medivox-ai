@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { LiveConversation, type Caption, type LiveErrorCode, type LiveStatus } from "@/lib/live/session";
 import { useActiveProfile, useData } from "@/lib/store/store";
-import { useReducedMotion } from "../three/hooks";
+import { useReducedMotion } from "../ui/hooks";
 import { CloseIcon, MicIcon, MicOffIcon, SendIcon } from "../ui/icons";
 
 /**
@@ -138,6 +138,8 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
 
   useEffect(() => () => conv.current?.stop(), []);
 
+  // On the home page Noor is a section, so its title is an h2.
+  const Heading = variant === "hero" ? "h2" : "h1";
   const statusText = error ? t(`noor.err.${error}`) : status === "idle" ? "" : t(`noor.status.${status}`);
   const shown = captions.filter((c) => c.text.trim());
 
@@ -150,10 +152,10 @@ export function NoorLive({ variant = "page" }: { variant?: "hero" | "page" }) {
         </span>
         {t("noor.eyebrow")}
       </p>
-      <h1 id="noor-title" className="display mt-4 max-w-5xl text-[2.6rem] sm:text-[4.4rem]">
+      <Heading id="noor-title" className="display mt-4 max-w-5xl text-[2.6rem] sm:text-[4.4rem]">
         {t("noor.title")}
         <span className="text-gradient block pb-1">{t("noor.titleAlt")}</span>
-      </h1>
+      </Heading>
       <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-muted sm:text-lg">{t("noor.sub")}</p>
 
       <div className="mt-6 flex w-full max-w-xl flex-col items-center gap-6">
