@@ -5,6 +5,7 @@ import http from "node:http";
 import { WebSocketServer } from "ws";
 
 const PORT = Number(process.env.MOCK_PORT || 4010);
+let rejectTuning = false;
 
 const LABELS = {
   warfarin: {
@@ -221,7 +222,15 @@ const server = http.createServer((req, res) => {
       if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true });
 
       // Gemini Live ephemeral tokens.
-      if (req.method === "POST" && url.pathname.endsWith("/auth_tokens")) return json(res, 200, { name: "auth_tokens/mock-live-token" });
+      if (req.method === "POST" && url.pathname.endsWith("/auth_tokens")) {
+        const tuned = raw.includes("thinkingConfig") || raw.includes("realtimeInputConfig");
+        return json(res, 200, { name: tuned ? "auth_tokens/mock-tuned-token" : "auth_tokens/mock-live-token" });
+      }
+      // Test switch: make sessions with latency tuning fail at setup (to test the fallback).
+      if (req.method === "POST" && url.pathname === "/mock/reject-tuning") {
+        rejectTuning = url.searchParams.get("on") === "1";
+        return json(res, 200, { rejectTuning });
+      }
 
       if (req.method === "GET" && url.pathname === "/drug/label.json") {
         const search = url.searchParams.get("search") || "";
@@ -288,7 +297,8 @@ server.on("upgrade", (req, socket, head) => {
 });
 wss.on("connection", (ws, req) => {
   const token = new URL(req.url, "http://x").searchParams.get("access_token");
-  if (token !== "auth_tokens/mock-live-token") return ws.close(1008, "bad token");
+  if (token !== "auth_tokens/mock-live-token" && token !== "auth_tokens/mock-tuned-token") return ws.close(1008, "bad token");
+  const tuned = token === "auth_tokens/mock-tuned-token";
   let audioChunks = 0;
   let asked = false;
   const send = (m) => ws.readyState === 1 && ws.send(Buffer.from(JSON.stringify(m)));
@@ -296,12 +306,14 @@ wss.on("connection", (ws, req) => {
     if (asked) return;
     asked = true;
     if (heard) send({ serverContent: { inputTranscription: { text: heard } } });
-    send({ serverContent: { outputTranscription: { text: "One moment, checking the official labels. " }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: pcmTone(150) } }] } } });
     send({ toolCall: { functionCalls: [{ id: "call-1", name: "check_medicine_labels", args: { medicines: ["acetaminophen", "warfarin"], spoken_names: ["Panadol", "warfarin"] } }] } });
   };
   ws.on("message", (raw) => {
     const m = JSON.parse(raw.toString());
-    if (m.setup) return send({ setupComplete: {} });
+    if (m.setup) {
+      if (tuned && rejectTuning) return ws.close(1007, "Invalid setup field");
+      return send({ setupComplete: {} });
+    }
     if (m.realtimeInput?.text) {
       const t = m.realtimeInput.text;
       if (/chest pain/i.test(t)) {
@@ -314,7 +326,7 @@ wss.on("connection", (ws, req) => {
     if (m.realtimeInput?.audio && ++audioChunks === 8) return ask("Can I take Panadol with warfarin?");
     if (m.toolResponse) {
       const out = m.toolResponse.functionResponses?.[0]?.response?.output;
-      const quoted = out?.mentions?.length ? "The warfarin label says acetaminophen may increase the INR." : "The labels do not mention each other.";
+      const quoted = out?.mentions?.length ? "Be careful: acetaminophen can raise your INR on warfarin." : "These are commonly taken together.";
       send({ serverContent: { outputTranscription: { text: `MOCK_NOOR_REPLY ${quoted} Please confirm with your pharmacist.` }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: pcmTone(400) } }] } } });
       send({ serverContent: { turnComplete: true } });
     }

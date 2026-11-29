@@ -143,6 +143,7 @@ export const en = {
   "voice.eyebrow": "Voice check",
   "voice.bigTitle": "Say “aaah”. Ten seconds.",
   "voice.bigSub": "Pitch steadiness, jitter, shimmer and harmonics, measured on your phone. The audio never leaves it.",
+  "noor.sources": "Sources",
   "home.intro": "Check your medicines against official labels, or screen your voice on this device. I explain things simply. I am not a doctor.",
   "home.talkToNoor": "Talk to Noor in Urdu, English or Arabic",
   "home.card.medicines": "Check medicines",

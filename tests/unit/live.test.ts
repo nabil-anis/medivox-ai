@@ -6,16 +6,17 @@ describe("Noor live session", () => {
   it("keeps the non-negotiable safety rules in the locked system prompt", () => {
     const p = liveSystemPrompt({ uiLanguage: "en" });
     expect(p).toContain(LIVE_TOOL_NAME);
-    expect(p).toMatch(/ONLY on the tool result/);
-    expect(p).toMatch(/Never say a combination is "safe"/);
-    expect(p).toMatch(/Never tell the user to start, stop or change a medicine/);
+    expect(p).toMatch(/Do not invent interactions/);
+    expect(p).toMatch(/Never use the word "safe"/);
+    expect(p).toMatch(/Never narrate what you are doing/);
+    expect(p).toMatch(/Never tell someone to start, stop or change a prescribed medicine/);
     expect(p).toMatch(/Rescue 1122/);
-    expect(p).toMatch(/do not diagnose/);
+    expect(p).toMatch(/never diagnose/);
   });
 
   it("starts in Urdu when the app is in Urdu, and never includes profile names", () => {
     const p = liveSystemPrompt({ uiLanguage: "ur", ageGroup: "senior", medicines: ["Brufen"] });
-    expect(p).toMatch(/Urdu/);
+    expect(p).toMatch(/Pakistani Urdu with a Pakistani accent/);
     expect(p).toContain("senior");
     expect(p).toContain("Brufen");
     expect(p).not.toMatch(/name:/i);
@@ -29,5 +30,19 @@ describe("Noor live session", () => {
   it("allows only Google's Live WebSocket besides our own origin", () => {
     const csp = buildCsp("n", false);
     expect(csp).toMatch(/connect-src 'self' wss:\/\/generativelanguage\.googleapis\.com(;|$)/);
+  });
+});
+
+import { labelsKey, spotMedicines } from "@/lib/live/prefetch";
+
+describe("label prefetch while the user speaks", () => {
+  it("spots brands, generics and Urdu-script names as US generics", () => {
+    expect(spotMedicines("Can I take Panadol with Brufen?").sort()).toEqual(["acetaminophen", "ibuprofen"]);
+    expect(spotMedicines("Kya paracetamol aur warfarin saath le sakta hoon").sort()).toEqual(["acetaminophen", "warfarin"]);
+    expect(spotMedicines("کیا میں پیناڈول اور وارفرین ساتھ لے سکتا ہوں").sort()).toEqual(["acetaminophen", "warfarin"]);
+    expect(spotMedicines("I have a headache")).toEqual([]);
+  });
+  it("matches the model's tool call regardless of order or naming", () => {
+    expect(labelsKey(["warfarin", "paracetamol"])).toBe(labelsKey(["acetaminophen", "warfarin"]));
   });
 });

@@ -2,6 +2,7 @@
 
 import type { LiveServerMessage, Session } from "@google/genai";
 import { detectEmergency } from "../safety";
+import { LabelPrefetcher } from "./prefetch";
 import { LIVE_TOOL_NAME, type LabelsResponse } from "./shared";
 
 export type LiveStatus = "idle" | "connecting" | "listening" | "speaking" | "checking" | "error";
@@ -66,6 +67,12 @@ export class LiveConversation {
   private muted = false;
   private closedByUser = false;
   private emergencyRaised = false;
+  private prefetch = new LabelPrefetcher();
+  private setupDone = false;
+  private triedBasic = false;
+  private opts: LiveStartOptions | null = null;
+  /** Increments per connection, so events from an earlier (closed) socket are ignored. */
+  private gen = 0;
   inputLevel = 0;
 
   constructor(private cb: LiveCallbacks) {}
@@ -91,8 +98,12 @@ export class LiveConversation {
     return Math.sqrt(sum / data.length);
   }
 
-  async start(opts: LiveStartOptions): Promise<void> {
+  async start(opts: LiveStartOptions, basic = false): Promise<void> {
     if (this.status !== "idle" && this.status !== "error") return;
+    this.opts = opts;
+    this.setupDone = false;
+    const gen = ++this.gen;
+    const stale = () => gen !== this.gen;
     this.closedByUser = false;
     this.set("connecting");
     if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") {
@@ -110,7 +121,7 @@ export class LiveConversation {
     const tokenP = fetch("/api/live-token", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(opts),
+      body: JSON.stringify(basic ? { ...opts, basic: true } : opts),
     }).then(async (r) => {
       if (!r.ok) throw Object.assign(new Error("token"), { code: "token" as const });
       return (await r.json()) as { token: string; model: string; baseUrl?: string };
@@ -121,18 +132,20 @@ export class LiveConversation {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     } catch {
       tokenP.catch(() => {});
-      this.fail("mic");
+      if (!stale()) this.fail("mic");
       return;
     }
+    if (stale()) return;
 
     let token: { token: string; model: string; baseUrl?: string };
     let sdk: typeof import("@google/genai");
     try {
       [token, sdk] = await Promise.all([tokenP, sdkP]);
     } catch (e) {
-      this.fail((e as { code?: LiveErrorCode }).code === "token" ? "token" : "network");
+      if (!stale()) this.fail((e as { code?: LiveErrorCode }).code === "token" ? "token" : "network");
       return;
     }
+    if (stale() || !this.outCtx || !this.micCtx || !this.stream) return;
 
     this.outAnalyser = this.outCtx.createAnalyser();
     this.outAnalyser.fftSize = 512;
@@ -140,25 +153,48 @@ export class LiveConversation {
 
     try {
       const ai = new sdk.GoogleGenAI({ apiKey: token.token, httpOptions: { apiVersion: "v1alpha", ...(token.baseUrl ? { baseUrl: token.baseUrl } : {}) } });
-      this.session = await ai.live.connect({
+      const session = await ai.live.connect({
         model: token.model,
         config: { responseModalities: [sdk.Modality.AUDIO] },
         callbacks: {
-          onmessage: (m) => this.onMessage(m),
-          onerror: () => this.fail("network"),
+          onmessage: (m) => {
+            if (!stale()) void this.onMessage(m);
+          },
+          // Before setup completes, let onclose decide (it may retry without the latency tuning).
+          onerror: () => {
+            if (stale()) return;
+            if (!this.setupDone && !basic && !this.triedBasic) return;
+            this.fail("network");
+          },
           onclose: (e) => {
-            if (this.closedByUser) return;
+            if (stale() || this.closedByUser) return;
+            // If the tuned setup is rejected before the session starts, retry once without it.
+            if (!this.setupDone && !basic && !this.triedBasic && this.opts) {
+              this.triedBasic = true;
+              const o = this.opts;
+              this.stop();
+              this.closedByUser = false;
+              void this.start(o, true);
+              return;
+            }
             this.fail("closed", e?.reason);
           },
         },
       });
+      if (stale()) {
+        session.close();
+        return;
+      }
+      this.session = session;
     } catch (e) {
-      this.fail("network", e instanceof Error ? e.message : undefined);
+      if (!stale()) this.fail("network", e instanceof Error ? e.message : undefined);
       return;
     }
+    if (stale() || !this.micCtx || !this.stream) return;
 
     try {
       await this.micCtx.audioWorklet.addModule("/live-worklet.js");
+      if (stale() || !this.micCtx || !this.stream) return;
       const src = this.micCtx.createMediaStreamSource(this.stream);
       const node = new AudioWorkletNode(this.micCtx, "medivox-live-mic");
       const sink = this.micCtx.createGain();
@@ -172,10 +208,10 @@ export class LiveConversation {
         this.session.sendRealtimeInput({ audio: { data: base64FromBuffer(ev.data.pcm), mimeType: "audio/pcm;rate=16000" } });
       };
     } catch {
-      this.fail("unsupported");
+      if (!stale()) this.fail("unsupported");
       return;
     }
-    this.set("listening");
+    if (!stale()) this.set("listening");
   }
 
   /** Type instead of speaking (same live session). */
@@ -183,6 +219,7 @@ export class LiveConversation {
     const t = text.trim();
     if (!t || !this.session) return;
     this.caption("user", t, true);
+    this.prefetch.observe(t);
     if (detectEmergency(t)) this.raiseEmergency();
     this.session.sendRealtimeInput({ text: t });
   }
@@ -278,6 +315,7 @@ export class LiveConversation {
   }
 
   private async onMessage(m: LiveServerMessage) {
+    if (m.setupComplete) this.setupDone = true;
     const sc = m.serverContent;
     if (sc) {
       if (sc.interrupted) {
@@ -291,6 +329,7 @@ export class LiveConversation {
       }
       if (sc.inputTranscription?.text) {
         this.caption("user", sc.inputTranscription.text);
+        this.prefetch.observe(this.current.user?.text ?? sc.inputTranscription.text);
         if (detectEmergency(this.current.user?.text ?? sc.inputTranscription.text)) this.raiseEmergency();
       }
       if (sc.outputTranscription?.text) this.caption("noor", sc.outputTranscription.text);
@@ -306,12 +345,11 @@ export class LiveConversation {
       let output: unknown;
       let result: LabelsResponse | null = null;
       try {
-        const r = await fetch("/api/labels", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ medicines: meds }) });
-        if (!r.ok) throw new Error(String(r.status));
-        result = (await r.json()) as LabelsResponse;
+        // Usually already fetched while the user was speaking, so this resolves at once.
+        result = await this.prefetch.fetch(meds);
         output = result;
       } catch {
-        output = { error: "The official label lookup is unavailable right now. Tell the user you could not check the labels and suggest asking a pharmacist." };
+        output = { error: "Label warnings are unavailable right now. Answer briefly from well-established pharmacist knowledge without inventing interactions, and suggest confirming with a pharmacist." };
       }
       this.cb.onLabels(result, spoken.length ? spoken : meds);
       this.session?.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response: { output } }] });

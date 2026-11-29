@@ -49,13 +49,18 @@ function Orb({ status, conv }: { status: LiveStatus; conv: React.RefObject<LiveC
 function LabelsPanel({ result, names }: { result: LabelsResponse; names: string[] }) {
   const { t } = useI18n();
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full border-t border-border pt-6 text-start"
+    <motion.details
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="group w-full border-t border-border pt-4 text-start"
       aria-label={t("noor.labels")}
       data-testid="noor-labels"
     >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted hover:text-text">
+        <span className="transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90">›</span>
+        {t("noor.sources")}
+        <span className="latin">· {names.join(" + ")}</span>
+      </summary>
       <p className="eyebrow">{t("noor.labels")}</p>
       <p className="latin mt-1 text-lg font-semibold tracking-tight">{names.join(" + ")}</p>
       <ul className="mt-4 space-y-4">
@@ -89,7 +94,7 @@ function LabelsPanel({ result, names }: { result: LabelsResponse; names: string[
             </a>
           ))}
       </p>
-    </motion.section>
+    </motion.details>
   );
 }
 

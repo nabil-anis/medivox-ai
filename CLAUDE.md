@@ -16,7 +16,7 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 
 ## Voice agent (Noor)
 - Real-time Gemini Live session (home page and `/assistant`). `/api/live-token` issues a single-use token with the model, prompt and tool locked in; the key never reaches the browser. Code in `lib/live`.
-- Interaction facts must come from the `check_medicine_labels` tool (`/api/labels`, openFDA only), never model memory. Emergency detection also runs on the device on every transcript.
+- Interaction warnings must come from the `check_medicine_labels` tool (`/api/labels`, openFDA only); when the labels link nothing, Noor may give well-established pharmacist usage guidance but must not invent interactions or say "safe". She talks like a pharmacist: no narration of lookups, no source talk, no boilerplate disclaimers (team decision). Emergency detection also runs on the device on every transcript.
 - Live voice is an explicit, consented exception to "audio is never uploaded" (which applies to voice screening). Never store or log it; never send profile names.
 - See `docs/AGENT.md`.
 

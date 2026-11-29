@@ -1,4 +1,4 @@
-import { GoogleGenAI, Modality } from "@google/genai";
+import { EndSensitivity, GoogleGenAI, Modality, StartSensitivity, ThinkingLevel } from "@google/genai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { enforceRateLimit, errorResponse, readJson } from "@/lib/api";
@@ -13,6 +13,8 @@ const schema = z
     language: z.enum(["en", "ur"]).default("en"),
     ageGroup: z.enum(["child", "teen", "adult", "senior"]).optional(),
     medicines: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+    /** Fallback without the latency tuning, used only if a session with it fails to start. */
+    basic: z.boolean().optional(),
   })
   .strict();
 
@@ -45,6 +47,20 @@ export async function POST(req: Request) {
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: process.env.GEMINI_LIVE_VOICE?.trim() || "Kore" } } },
             inputAudioTranscription: {},
             outputAudioTranscription: {},
+            ...(body.basic
+              ? {}
+              : {
+                  // Latency: notice the end of speech quickly and answer without long deliberation.
+                  realtimeInputConfig: {
+                    automaticActivityDetection: {
+                      startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_HIGH,
+                      endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_HIGH,
+                      silenceDurationMs: 450,
+                      prefixPaddingMs: 120,
+                    },
+                  },
+                  thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+                }),
           },
         },
         lockAdditionalFields: [],

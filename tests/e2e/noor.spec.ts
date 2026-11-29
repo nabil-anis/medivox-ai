@@ -9,7 +9,8 @@ test("Noor live: hears the question, checks the FDA labels, answers aloud with c
   const captions = page.getByTestId("noor-captions");
   await expect(captions).toContainText("Can I take Panadol with warfarin?");
   await expect(captions).toContainText("MOCK_NOOR_REPLY");
-  await expect(captions).toContainText("acetaminophen may increase the INR");
+  await expect(captions).toContainText("acetaminophen can raise your INR on warfarin");
+  await expect(captions).not.toContainText("checking");
   // The label quotes come straight from openFDA (mock), not from the model.
   const labels = page.getByTestId("noor-labels");
   await expect(labels).toContainText("Panadol + warfarin");
@@ -40,4 +41,16 @@ test("Noor is the home page hero and the other tools are one tap away", async ({
   await expect(page).toHaveURL(/\/medicines/);
   await expect(page.getByTestId("medicine-checker")).toBeVisible();
   await expect(page.getByTestId("footer")).toHaveText("Educational tool, not medical advice.");
+});
+
+test("Noor live: if the latency settings are rejected, the call reconnects without them", async ({ page, request }) => {
+  await request.post("http://127.0.0.1:4010/mock/reject-tuning?on=1");
+  try {
+    await page.goto("/assistant?notour");
+    await page.getByTestId("noor-start").click();
+    await expect(page.getByTestId("noor-captions")).toContainText("MOCK_NOOR_REPLY", { timeout: 20_000 });
+    await expect(page.getByTestId("noor-status")).not.toContainText("call ended");
+  } finally {
+    await request.post("http://127.0.0.1:4010/mock/reject-tuning?on=0");
+  }
 });
