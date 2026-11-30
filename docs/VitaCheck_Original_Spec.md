@@ -1,7 +1,7 @@
 # VitaCheck: AI Health Assistant
 
 Software Engineering course project
-Group members: Muhammad Nabil (F23CSC009), Muhammad Imran (S24CSC013)
+Group members: Muhammad Nabeel (F23CSC009), Muhammad Imran (S24CSC013)
 
 ## 1. What to build
 

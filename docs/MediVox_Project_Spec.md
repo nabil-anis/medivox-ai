@@ -1,6 +1,6 @@
 # MediVox AI: Project Specification
 
-**Course:** Software Engineering | **Team:** Muhammad Nabil (F23CSC009), Muhammad Imran (S24CSC013)
+**Course:** Software Engineering | **Team:** Muhammad Nabeel (F23CSC009), Muhammad Imran (S24CSC013)
 **Goal:** A private, bilingual (English/Urdu) health screening web app with two modules, deployable on Vercel, polished to hackathon and symposium standard.
 
 ## 1. Modules

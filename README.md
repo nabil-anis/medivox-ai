@@ -1,7 +1,7 @@
 # MediVox AI
 
 **A private, bilingual (English / اردو) health screening web app.**
-Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad Imran (S24CSC013).
+Software Engineering course project. Team: Muhammad Nabeel (F23CSC009), Muhammad Imran (S24CSC013).
 
 > **Educational tool. Not medical advice. Always consult a doctor or pharmacist.**
 > MediVox does not diagnose any disease and never tells anyone to start, stop or change a medicine.

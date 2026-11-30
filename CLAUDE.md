@@ -1,6 +1,6 @@
 # MediVox AI: notes for contributors and AI assistants
 
-Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad Imran (S24CSC013).
+Software Engineering course project. Team: Muhammad Nabeel (F23CSC009), Muhammad Imran (S24CSC013).
 
 - The current spec is `docs/MediVox_Project_Spec.md`. The earlier spec, `docs/VitaCheck_Original_Spec.md`, still applies wherever the MediVox spec does not change it (for example the safety rules, openFDA grounding, and quote verification).
 - Where they differ, MediVox wins: 10-second recording, audio is never uploaded, severity is Mild / Moderate / Severe, the routes are `/api/check`, `/api/explain-voice`, `/api/share-card` (plus `/api/identify`, `/api/health`, `/api/live-token`).

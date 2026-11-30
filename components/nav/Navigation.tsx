@@ -654,7 +654,7 @@ export function AboutSheet({
                   </h3>
                   <ul className="mt-3 space-y-2" dir="ltr">
                     <li className="flex justify-between gap-3">
-                      <span className="font-medium">Muhammad Nabil</span>
+                      <span className="font-medium">Muhammad Nabeel</span>
                       <span className="mono text-sm text-white/55">
                         F23CSC009
                       </span>

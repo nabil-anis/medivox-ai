@@ -78,7 +78,7 @@ test("tapping the logo opens the project sheet with the team and numbers", async
   await page.getByTestId("about-button").click();
   const sheet = page.getByTestId("about-sheet");
   await expect(sheet).toContainText("MediVox AI");
-  await expect(sheet).toContainText("Muhammad Nabil");
+  await expect(sheet).toContainText("Muhammad Nabeel");
   await expect(sheet).toContainText("F23CSC009");
   await expect(sheet).toContainText("BodyParts3D");
 });

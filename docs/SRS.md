@@ -1,7 +1,7 @@
 # Software Requirements Specification: MediVox AI
 
 Version 2.0 · Software Engineering course project
-Team: Muhammad Nabil (F23CSC009), Muhammad Imran (S24CSC013)
+Team: Muhammad Nabeel (F23CSC009), Muhammad Imran (S24CSC013)
 
 ## 1. Introduction
 
