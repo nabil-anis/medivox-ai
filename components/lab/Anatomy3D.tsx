@@ -18,6 +18,7 @@ import {
 } from "react";
 import {
   Box3,
+  type BufferGeometry,
   Color,
   DoubleSide,
   MathUtils,
@@ -91,7 +92,7 @@ const MUSCLE =
 
 /** Natural tissue colours. */
 function baseColour(name: string): string {
-  if (MUSCLE.test(name)) return "#b4432f";
+  if (MUSCLE.test(name)) return "#a8382a";
   if (BONE.test(name)) return "#efe6d6";
   if (/^veins|vena_cava/.test(name)) return "#3a5aa0";
   if (/^arteries|aorta|carotid|coronary|pulmonary/.test(name)) return "#c62c2c";
@@ -112,6 +113,80 @@ function baseColour(name: string): string {
   if (/spleen/.test(name)) return "#6e2a3a";
   if (/bladder/.test(name)) return "#d6a08c";
   return "#d9a08f";
+}
+
+/**
+ * Muscle fibres, drawn procedurally: a noise field stretched hard along each
+ * muscle's long axis darkens thin grooves and bends the normal with them, so
+ * the surface reads as bundles of fibres rather than smooth clay. Tendon-like
+ * ends fade toward a pale sheath. No textures to download.
+ */
+function addFibres(
+  mat: MeshPhysicalMaterial,
+  geo: BufferGeometry,
+  scale: number,
+) {
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  const size = bb.getSize(new Vector3());
+  const axis =
+    size.y >= size.x && size.y >= size.z
+      ? new Vector3(0, 1, 0)
+      : size.x >= size.z
+        ? new Vector3(1, 0, 0)
+        : new Vector3(0, 0, 1);
+  const a2 =
+    Math.abs(axis.y) > 0.9 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0);
+  const u = new Vector3().crossVectors(axis, a2).normalize();
+  const v = new Vector3().crossVectors(axis, u).normalize();
+  const lo = bb.min.dot(axis);
+  const len = Math.max(1e-4, bb.max.dot(axis) - lo);
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.fA = { value: axis };
+    sh.uniforms.fU = { value: u };
+    sh.uniforms.fV = { value: v };
+    sh.uniforms.fRange = { value: new Vector3(lo, len, scale) };
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vObj;")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvObj = position;",
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+varying vec3 vObj;
+uniform vec3 fA; uniform vec3 fU; uniform vec3 fV; uniform vec3 fRange;
+float fh; float ft;
+float hash3(vec3 p){ return fract(sin(dot(mod(p, 289.0), vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float vnoise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 fibreBump(vec3 sp, vec3 sn, float h, float k){
+  vec3 sx = dFdx(sp); vec3 sy = dFdy(sp); vec3 r1 = cross(sy, sn); vec3 r2 = cross(sn, sx);
+  float det = dot(sx, r1); vec2 dh = vec2(dFdx(h), dFdy(h)) * k;
+  vec3 g = sign(det) * (dh.x * r1 + dh.y * r2); return normalize(abs(det) * sn - g); }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+// Frequencies in world units (fRange.z = this mesh's world scale): fibres ~1 cm apart, long streaks.
+vec3 q = vec3(dot(vObj, fA) * 3.0, dot(vObj, fU) * 70.0, dot(vObj, fV) * 70.0) * fRange.z;
+float fade = 1.0 - smoothstep(0.25, 0.6, length(fwidth(q.yz)));
+fh = mix(0.55, vnoise(q) * 0.62 + vnoise(q * vec3(1.0, 2.3, 2.3) + 7.3) * 0.38, fade);
+ft = clamp((dot(vObj, fA) - fRange.x) / fRange.y, 0.0, 1.0);
+float tendon = 1.0 - smoothstep(0.0, 0.07, min(ft, 1.0 - ft));
+diffuseColor.rgb *= mix(0.8, 1.07, fh);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.8, 0.74), tendon * 0.75);`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+normal = fibreBump(-vViewPosition, normal, fh, 0.35);`,
+      );
+  };
+  mat.customProgramCacheKey = () => "fibres";
 }
 
 const SEV: Record<Severity, string> = {
@@ -166,17 +241,19 @@ function Body({
       const isBone = BONE.test(name);
       const mat = new MeshPhysicalMaterial({
         color: new Color(baseColour(name)),
-        roughness: isMuscle ? 0.48 : isBone ? 0.6 : 0.36,
-        clearcoat: isMuscle ? 0.35 : isBone ? 0.1 : 0.55,
-        clearcoatRoughness: 0.35,
-        sheen: isMuscle ? 0.8 : 0.2,
-        sheenColor: new Color(isMuscle ? "#ff9b80" : "#ffd9c7"),
+        roughness: isMuscle ? 0.4 : isBone ? 0.55 : 0.32,
+        clearcoat: isMuscle ? 0.55 : isBone ? 0.15 : 0.6,
+        clearcoatRoughness: isMuscle ? 0.22 : 0.3,
+        sheen: isMuscle ? 0.6 : 0.2,
+        sheenColor: new Color(isMuscle ? "#ff8f78" : "#ffd9c7"),
         transparent: true,
         opacity: 1,
         side: isMuscle ? DoubleSide : undefined,
         emissive: new Color(sev ? SEV[sev] : "#000000"),
         emissiveIntensity: sev ? 0.6 : 0,
       });
+      if (isMuscle)
+        addFibres(mat, obj.geometry, obj.getWorldScale(new Vector3()).x);
       obj.material = mat;
       obj.renderOrder = isMuscle ? 2 : 1;
       obj.userData.organ = organ ?? null;

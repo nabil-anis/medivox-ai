@@ -7,7 +7,6 @@ import {
   useGLTF,
 } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { MotionValue } from "motion/react";
 import { Suspense, useMemo, useRef, useState } from "react";
 import {
@@ -44,26 +43,31 @@ function Heart({ progress }: { progress: MotionValue<number> }) {
     const root = scene.clone(true);
     root.traverse((o: Object3D) => {
       if (!(o instanceof Mesh)) return;
-      const coronary = /coronary/.test(o.name || o.parent?.name || "");
-      // Weld split vertices and smooth the normals, so the surface reads as one organ, not facets.
-      const geo = mergeVertices(
-        o.geometry.clone().deleteAttribute("normal"),
-        1e-4,
-      );
-      geo.computeVertexNormals();
-      o.geometry = geo;
+      const part = o.name || o.parent?.name || "";
+      const coronary = /coronary/.test(part);
+      // Heart muscle red; aorta a touch brighter; the venous side and pulmonary trunk deeper and cooler.
+      const tone = coronary
+        ? "#5e0a12"
+        : /aorta/.test(part)
+          ? "#b8141f"
+          : /pulmonary|vena/.test(part)
+            ? "#7c1430"
+            : "#a5111d";
+      // Geometry arrives smoothed with clean normals (scripts/build-anatomy.mjs).
       o.material = new MeshPhysicalMaterial({
-        color: new Color(coronary ? "#8f1420" : "#e3353e"),
-        roughness: coronary ? 0.4 : 0.34,
+        // Deep, lacquered red with a soft velvet edge: sleek rather than plastic.
+        color: new Color(tone),
+        roughness: coronary ? 0.32 : 0.2,
         side: DoubleSide,
         metalness: 0,
         clearcoat: 1,
-        clearcoatRoughness: 0.12,
-        sheen: 1,
-        sheenRoughness: 0.4,
-        sheenColor: new Color("#ff9fa0"),
-        emissive: new Color("#5a0610"),
-        emissiveIntensity: 0.35,
+        clearcoatRoughness: 0.05,
+        sheen: 0.7,
+        sheenRoughness: 0.35,
+        sheenColor: new Color("#ff7a88"),
+        emissive: new Color("#2a0207"),
+        emissiveIntensity: 0.4,
+        envMapIntensity: 1.25,
       });
     });
     // Normalise to ~2.3 units tall, centred.
@@ -172,6 +176,7 @@ export default function HeartScene({
       <directionalLight position={[3, 4, 5]} intensity={2.2} />
       <pointLight position={[-3, -1, 3]} intensity={18} color="#ff4d6d" />
       <pointLight position={[3, 2, -3]} intensity={22} color="#93c5fd" />
+      <directionalLight position={[0, 2, -5]} intensity={1.6} />
       <Environment resolution={256} frames={1}>
         <Lightformer
           form="rect"
