@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { RULE_COUNT } from "@/lib/pharm/engine";
+import { SUBSTANCES } from "@/lib/pharm/kb";
 import { useActiveProfile, useData } from "@/lib/store/store";
 import { detectTrends } from "@/lib/trends";
 import { PortalLink } from "../fx/PortalTransition";
@@ -21,7 +22,127 @@ import { useReducedMotion } from "../ui/hooks";
 import { FlaskIcon, MicIcon, PillIcon, SparkIcon } from "../ui/icons";
 import { TrendAlertNote } from "../voice/TrendPanel";
 
-const StoryScene = dynamic(() => import("./StoryScene"), { ssr: false });
+const HeartScene = dynamic(() => import("./HeartScene"), { ssr: false });
+
+/** Frosted glass readouts around the heart; each arrives with its part of the story. */
+const CARDS: {
+  label: MessageKey;
+  value: string;
+  unit?: MessageKey;
+  at: number;
+  pos: string;
+  ecg?: boolean;
+}[] = [
+  {
+    label: "hero.c.speed",
+    value: "0.3",
+    unit: "hero.c.ms",
+    at: -0.1,
+    pos: "top-[5%] start-[4%] sm:start-auto sm:top-[13%] sm:end-[35%]",
+    ecg: true,
+  },
+  {
+    label: "hero.c.rules",
+    value: String(RULE_COUNT),
+    at: 0.22,
+    pos: "top-[30%] end-[4%] sm:top-[24%] sm:end-[3%]",
+  },
+  {
+    label: "hero.c.subs",
+    value: String(SUBSTANCES.length),
+    at: 0.46,
+    pos: "hidden sm:block sm:bottom-[16%] sm:end-[37%]",
+  },
+  {
+    label: "hero.c.caught",
+    value: "97%",
+    at: 0.7,
+    pos: "hidden sm:block sm:bottom-[10%] sm:end-[4%]",
+  },
+];
+
+function GlassCard({
+  progress,
+  card,
+  i,
+}: {
+  progress: MotionValue<number>;
+  card: (typeof CARDS)[number];
+  i: number;
+}) {
+  const { t } = useI18n();
+  const opacity = useTransform(progress, [card.at, card.at + 0.08], [0, 1]);
+  const y = useTransform(
+    progress,
+    [card.at, card.at + 0.1, 1],
+    [40, 0, -30 - i * 12],
+  );
+  const scale = useTransform(progress, [card.at, card.at + 0.08], [0.9, 1]);
+  return (
+    <motion.div
+      className={`hero-glass absolute ${card.pos} w-[9.5rem] rounded-[22px] p-3.5 sm:w-[12.5rem] sm:p-5`}
+      style={{ opacity, y, scale }}
+    >
+      <p className="text-[0.7rem] font-medium text-white/65 sm:text-xs">
+        {t(card.label)}
+      </p>
+      <p className="latin mt-1.5 font-serif text-[2rem] leading-none text-white sm:mt-3 sm:text-[2.8rem]">
+        {card.value}
+        {card.unit && (
+          <span className="ms-1 font-sans text-sm text-white/60">
+            {t(card.unit)}
+          </span>
+        )}
+      </p>
+      {card.ecg && (
+        <svg
+          viewBox="0 0 120 28"
+          className="mt-2 h-6 w-full sm:mt-3"
+          aria-hidden="true"
+        >
+          <path
+            className="ecg-line"
+            d="M0 16 H28 L33 16 L37 5 L42 25 L46 12 L50 16 H70 L74 16 L78 7 L83 24 L87 14 L91 16 H120"
+            fill="none"
+            stroke="#ff6b7a"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
+    </motion.div>
+  );
+}
+
+/** A thin scale on the left that reads out how far through the story you are. */
+function Ruler({ progress }: { progress: MotionValue<number> }) {
+  const top = useTransform(progress, [0, 1], ["8%", "88%"]);
+  const pct = useTransform(progress, (v) => `${Math.round(v * 100)}%`);
+  return (
+    <div
+      className="pointer-events-none absolute inset-y-[8%] start-6 z-10 hidden w-14 lg:block"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 36 }, (_, i) => (
+        <span
+          key={i}
+          className="absolute start-0 h-px bg-white/20"
+          style={{ top: `${(i / 35) * 100}%`, width: i % 5 === 0 ? 22 : 12 }}
+        />
+      ))}
+      <motion.span
+        className="absolute start-0 flex -translate-y-1/2 items-center gap-2"
+        style={{ top }}
+      >
+        <span className="h-0.5 w-8 rounded bg-[#ff6b7a]" />
+        <motion.span className="mono text-xs font-semibold text-[#ff9aa5]">
+          {pct}
+        </motion.span>
+      </motion.span>
+    </div>
+  );
+}
 
 type Icon = (p: { size?: number; className?: string }) => React.ReactElement;
 type Tool = {
@@ -151,10 +272,11 @@ function Phase({
   );
   return (
     <motion.div
-      className="absolute inset-x-0 bottom-[14%] px-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-16 lg:max-w-[52%]"
+      className="absolute inset-x-0 bottom-[14%] px-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-16 lg:max-w-[52%] lg:ps-28"
       style={{ opacity, y, rotateX, transformPerspective: 900 }}
     >
-      <Heading className={`display ${first ? "text-[4.4rem] sm:text-[8.5rem]" : "text-[2.7rem] sm:text-[5rem]"} leading-[0.92] text-white`}
+      <Heading
+        className={`display ${first ? "text-[4.4rem] sm:text-[8.5rem]" : "text-[2.7rem] sm:text-[5rem]"} leading-[0.92] text-white`}
       >
         {title}
       </Heading>
@@ -209,9 +331,23 @@ function Story() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
             >
-              <StoryScene progress={progress} active={onScreen} />
+              <HeartScene progress={progress} active={onScreen} />
             </motion.div>
           )}
+          {!reduced && <Ruler progress={progress} />}
+          <div
+            className="pointer-events-none absolute inset-0 z-[5]"
+            aria-hidden="true"
+          >
+            {CARDS.map((c, i) => (
+              <GlassCard
+                key={c.label}
+                card={c}
+                i={i}
+                progress={reduced ? scrollYProgress : progress}
+              />
+            ))}
+          </div>
           <div className="pointer-events-none absolute inset-0 z-10">
             {PHASES.map((ph, i) => (
               <Phase
@@ -245,7 +381,7 @@ function Story() {
           </div>
           {/* Scroll progress along the top edge, and a hint to start. */}
           <motion.div
-            className="absolute inset-x-0 top-0 z-20 h-[3px] origin-left bg-gradient-to-r from-violet-400 via-pink-400 to-orange-400"
+            className="absolute inset-x-0 top-0 z-20 h-[3px] origin-left bg-gradient-to-r from-[#ff6b7a] to-white"
             style={{ width: bar }}
             aria-hidden="true"
           />

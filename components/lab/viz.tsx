@@ -160,6 +160,9 @@ export function NetworkGraph({
 
 /* ---------------- Body map: realistic 3D anatomy ---------------- */
 
+type Layer = "muscles" | "organs";
+type Pin = { organ: Organ; sev: Severity; text: string };
+
 const Anatomy3D = dynamic(() => import("./Anatomy3D"), {
   ssr: false,
   loading: () => (
@@ -172,7 +175,7 @@ export function BodyMap({ findings }: { findings: Finding[] }) {
   const box = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(false);
   const [picked, setPicked] = useState<Organ | null>(null);
-  const [sex, setSex] = useState<"male" | "female">("male");
+  const [choice, setChoice] = useState<Layer | null>(null);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -192,6 +195,16 @@ export function BodyMap({ findings }: { findings: Finding[] }) {
     return m;
   }, [findings]);
   const list = [...hot.entries()].sort((a, b) => RANK[b[1]] - RANK[a[1]]);
+  // With risks to show, open straight onto the organs; the user can switch back.
+  const layer: Layer = choice ?? (hot.size ? "organs" : "muscles");
+  const pins: Pin[] = list
+    .filter(([o]) => o !== "blood")
+    .slice(0, 4)
+    .map(([organ, sev]) => ({
+      organ,
+      sev,
+      text: `${t(`lab.organ.${organ}`)} · ${t(`lab.sev.${sev}`)}`,
+    }));
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1.6fr)_1fr]">
       <div
@@ -201,29 +214,30 @@ export function BodyMap({ findings }: { findings: Finding[] }) {
       >
         {onScreen && (
           <Anatomy3D
-            sex={sex}
             hot={hot}
+            layer={layer}
+            pins={pins}
             active={onScreen}
             loadingLabel={t("lab.anatomyLoading")}
             onPick={setPicked}
           />
         )}
         <div
-          className="absolute start-3 top-3 z-10 flex rounded-full border border-white/15 bg-black/50 p-1"
+          className="absolute start-3 top-3 z-10 flex rounded-full border border-white/15 bg-black/55 p-1"
           role="radiogroup"
-          aria-label={t("lab.sex.label")}
+          aria-label={t("lab.layer.label")}
         >
-          {(["male", "female"] as const).map((x) => (
+          {(["muscles", "organs"] as const).map((x) => (
             <button
               key={x}
               type="button"
               role="radio"
-              aria-checked={sex === x}
-              onClick={() => setSex(x)}
-              className={`min-h-9 rounded-full px-3.5 text-xs font-semibold ${sex === x ? "bg-white text-[#0b0b10]" : "text-white/75 hover:text-white"}`}
-              data-testid={`anatomy-${x}`}
+              aria-checked={layer === x}
+              onClick={() => setChoice(x)}
+              className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition-colors ${layer === x ? "bg-white text-[#0b0b10]" : "text-white/75 hover:text-white"}`}
+              data-testid={`layer-${x}`}
             >
-              {t(`lab.sex.${x}`)}
+              {t(`lab.layer.${x}`)}
             </button>
           ))}
         </div>

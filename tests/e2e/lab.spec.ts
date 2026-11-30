@@ -31,7 +31,7 @@ test("lab: presets, adding a food, and Ramadan mode move doses to Iftar", async 
   await expect(page.getByTestId("plain-findings").locator('[data-rule="bleeding"]')).toHaveAttribute("data-severity", "severe");
 });
 
-test("lab: one medicine on its own gets a plain profile, and the anatomy switches to female", async ({ page, consoleErrors }) => {
+test("lab: one medicine on its own gets a plain profile, and the anatomy opens onto the organs at risk", async ({ page, consoleErrors }) => {
   await open(page, "/lab");
   await page.getByTestId("lab-input").fill("Warfarin");
   await page.getByTestId("lab-input").press("Enter");
@@ -40,8 +40,9 @@ test("lab: one medicine on its own gets a plain profile, and the anatomy switche
   await page.getByTestId("lab-input").press("Enter");
   await expect(page.getByTestId("plain-findings").locator('[data-rule="bleeding"]')).toBeVisible();
   await page.getByTestId("anatomy-3d").scrollIntoViewIfNeeded();
-  await page.getByTestId("anatomy-female").click();
-  await expect(page.getByTestId("anatomy-female")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("layer-organs")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("layer-muscles").click();
+  await expect(page.getByTestId("layer-muscles")).toHaveAttribute("aria-checked", "true");
   expect(unexpected(consoleErrors)).toEqual([]);
 });
 
