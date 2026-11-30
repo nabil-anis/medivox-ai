@@ -21,7 +21,7 @@ Software Engineering course project. Team: Muhammad Nabil (F23CSC009), Muhammad 
 - See `docs/AGENT.md`.
 
 ## Design
-- Dark-first obsidian; home is a scroll story (`components/home`), iOS tab bar on phones, magnifying dock + ⌘K palette on desktop (`components/nav`), logo opens the project sheet. Real 3D anatomy in the Lab (`public/models/anatomy.glb`, built by `scripts/build-anatomy.mjs` from BodyParts3D; keep the credit visible). Keep animation transform/opacity only and respect reduced motion. See `docs/DESIGN.md`.
+- Dark-first obsidian; home is a scroll story (`components/home`), iOS tab bar on phones, magnifying dock + ⌘K palette on desktop (`components/nav`), logo opens the project sheet. Real 3D anatomy in the Lab, male and female (`public/models/anatomy-{male,female}.glb`, built by `scripts/build-anatomy.mjs` from BodyParts3D with reproductive organs removed and frosted privacy covers; keep the credit visible). The Lab and Evidence lead with plain language; technical detail is secondary. How it works opens with a visual case study (`components/architecture/CaseStudy.tsx`). Keep animation transform/opacity only and respect reduced motion. See `docs/DESIGN.md`.
 
 ## Pharmacology engine
 - `lib/pharm`: curated knowledge base (`kb.ts`), deterministic explainable rules (`engine.ts`), dose clock with Ramadan mode (`schedule.ts`), reference benchmark (`benchmark.ts`). Runs on the device. Pages: `/lab`, `/evidence`.

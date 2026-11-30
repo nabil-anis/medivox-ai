@@ -31,7 +31,52 @@ import type { Organ, Severity } from "@/lib/pharm/engine";
  * Organs at risk glow in their severity colour and pulse; everything else is calm.
  */
 
-const URL = "/models/anatomy.glb";
+export type Sex = "male" | "female";
+const URLS: Record<Sex, string> = {
+  male: "/models/anatomy-male.glb",
+  female: "/models/anatomy-female.glb",
+};
+
+/**
+ * Frosted "privacy glass" bands that hide the pelvis (and the chest on the
+ * female model). They are ellipsoids around the body, so they cover every
+ * angle as it turns. Reproductive organs are also removed from the models.
+ */
+const MODESTY: Record<
+  Sex,
+  { c: [number, number, number]; r: [number, number, number] }[]
+> = {
+  male: [{ c: [0, 0.845, -0.02], r: [0.225, 0.088, 0.15] }],
+  female: [
+    { c: [0, 0.835, -0.03], r: [0.235, 0.086, 0.155] },
+    { c: [0, 1.2, 0.0], r: [0.19, 0.07, 0.135] },
+  ],
+};
+
+function Modesty({ sex }: { sex: Sex }) {
+  return (
+    <>
+      {MODESTY[sex].map((m, i) => (
+        <mesh key={i} position={m.c} scale={m.r} renderOrder={3}>
+          <sphereGeometry args={[1, 48, 24]} />
+          <meshPhysicalMaterial
+            color="#8f84ab"
+            roughness={1}
+            metalness={0}
+            transparent
+            opacity={0.88}
+            sheen={1}
+            sheenColor="#d8cff0"
+            sheenRoughness={1}
+            emissive="#2a2440"
+            emissiveIntensity={0.4}
+            depthWrite
+          />
+        </mesh>
+      ))}
+    </>
+  );
+}
 
 /** Which anatomical structures make up each organ group the engine reports. */
 const GROUPS: Record<Organ, string[]> = {
@@ -117,15 +162,17 @@ const SEV: Record<Severity, string> = {
 };
 
 function Body({
+  sex,
   hot,
   onPick,
   onLoaded,
 }: {
+  sex: Sex;
   hot: Map<Organ, Severity>;
   onPick: (o: Organ | null) => void;
   onLoaded: () => void;
 }) {
-  const { scene } = useGLTF(URL, false, true);
+  const { scene } = useGLTF(URLS[sex], false, true);
   const root = useMemo(() => scene.clone(true), [scene]);
   const pulse = useRef<{ mat: MeshPhysicalMaterial; sev: Severity }[]>([]);
   useEffect(() => onLoaded(), [onLoaded]);
@@ -204,11 +251,13 @@ function Turntable({
 }
 
 export default function Anatomy3D({
+  sex,
   hot,
   active,
   loadingLabel,
   onPick,
 }: {
+  sex: Sex;
   hot: Map<Organ, Severity>;
   active: boolean;
   loadingLabel: string;
@@ -225,7 +274,7 @@ export default function Anatomy3D({
         </span>
       )}
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         frameloop={active ? "always" : "never"}
         camera={{ position: [0, 0.75, 3.3], fov: 30 }}
         gl={{ antialias: true, alpha: true }}
@@ -264,13 +313,21 @@ export default function Anatomy3D({
         <Suspense fallback={null}>
           <Turntable paused={dragging}>
             <group position={[0, -0.2, 0]}>
-              <Body hot={hot} onPick={onPick} onLoaded={markLoaded} />
+              <Body
+                key={sex}
+                sex={sex}
+                hot={hot}
+                onPick={onPick}
+                onLoaded={markLoaded}
+              />
+              <Modesty sex={sex} />
             </group>
           </Turntable>
         </Suspense>
         <OrbitControls
           target={[0, 0.66, 0]}
           enablePan={false}
+          enableZoom={false}
           minDistance={0.9}
           maxDistance={4}
           onStart={() => setDragging(true)}

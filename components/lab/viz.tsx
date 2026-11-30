@@ -160,48 +160,107 @@ export function NetworkGraph({
 
 /* ---------------- Body map: realistic 3D anatomy ---------------- */
 
-const Anatomy3D = dynamic(() => import("./Anatomy3D"), { ssr: false, loading: () => <div className="h-full w-full animate-pulse rounded-2xl bg-subtle" /> });
+const Anatomy3D = dynamic(() => import("./Anatomy3D"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-full w-full animate-pulse rounded-2xl bg-subtle" />
+  ),
+});
 
 export function BodyMap({ findings }: { findings: Finding[] }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(false);
   const [picked, setPicked] = useState<Organ | null>(null);
+  const [sex, setSex] = useState<"male" | "female">("male");
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOnScreen(!!e?.isIntersecting), { rootMargin: "200px" });
+    const io = new IntersectionObserver(
+      ([e]) => setOnScreen(!!e?.isIntersecting),
+      { rootMargin: "200px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
   const hot = useMemo(() => {
     const m = new Map<Organ, Severity>();
-    for (const f of findings) for (const o of f.organs) if (!m.has(o) || RANK[f.severity] > RANK[m.get(o)!]) m.set(o, f.severity);
+    for (const f of findings)
+      for (const o of f.organs)
+        if (!m.has(o) || RANK[f.severity] > RANK[m.get(o)!])
+          m.set(o, f.severity);
     return m;
   }, [findings]);
   const list = [...hot.entries()].sort((a, b) => RANK[b[1]] - RANK[a[1]]);
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1.6fr)_1fr]">
-      <div ref={box} className="relative h-[520px] overflow-hidden rounded-2xl sm:h-[620px] bg-[radial-gradient(70%_60%_at_50%_40%,rgb(124_58_237/0.18),transparent_70%),#07070b]" data-testid="anatomy-3d">
-        {onScreen && <Anatomy3D hot={hot} active={onScreen} loadingLabel={t("lab.anatomyLoading")} onPick={setPicked} />}
-        <p className="pointer-events-none absolute bottom-2 start-3 end-3 text-[0.62rem] leading-snug text-white/45">{t("lab.anatomyCredit")}</p>
+      <div
+        ref={box}
+        className="relative h-[520px] overflow-hidden rounded-2xl sm:h-[620px] bg-[radial-gradient(70%_60%_at_50%_40%,rgb(124_58_237/0.18),transparent_70%),#07070b]"
+        data-testid="anatomy-3d"
+      >
+        {onScreen && (
+          <Anatomy3D
+            sex={sex}
+            hot={hot}
+            active={onScreen}
+            loadingLabel={t("lab.anatomyLoading")}
+            onPick={setPicked}
+          />
+        )}
+        <div
+          className="absolute start-3 top-3 z-10 flex rounded-full border border-white/15 bg-black/50 p-1"
+          role="radiogroup"
+          aria-label={t("lab.sex.label")}
+        >
+          {(["male", "female"] as const).map((x) => (
+            <button
+              key={x}
+              type="button"
+              role="radio"
+              aria-checked={sex === x}
+              onClick={() => setSex(x)}
+              className={`min-h-9 rounded-full px-3.5 text-xs font-semibold ${sex === x ? "bg-white text-[#0b0b10]" : "text-white/75 hover:text-white"}`}
+              data-testid={`anatomy-${x}`}
+            >
+              {t(`lab.sex.${x}`)}
+            </button>
+          ))}
+        </div>
+        <p className="pointer-events-none absolute bottom-2 start-3 end-3 text-[0.62rem] leading-snug text-white/45">
+          {t("lab.anatomyCredit")}
+        </p>
       </div>
       <div>
         <p className="text-xs text-muted">{t("lab.anatomyHelp")}</p>
         {picked && (
           <p className="mt-3 rounded-xl bg-subtle px-3 py-2 text-sm">
-            <span className="font-semibold">{t(`lab.organ.${picked}`)}</span> · {hot.get(picked) ? t(`lab.sev.${hot.get(picked)!}`) : t("lab.sev.none")}
+            <span className="font-semibold">{t(`lab.organ.${picked}`)}</span> ·{" "}
+            {hot.get(picked)
+              ? t(`lab.sev.${hot.get(picked)!}`)
+              : t("lab.sev.none")}
           </p>
         )}
         <ul className="mt-3 space-y-2 text-sm">
-          {list.length === 0 && <li className="text-muted">{t("lab.noFindings")}</li>}
+          {list.length === 0 && (
+            <li className="text-muted">{t("lab.noFindings")}</li>
+          )}
           {list.map(([o, sev]) => (
-            <li key={o} className="flex items-center justify-between gap-3 border-b border-border pb-2">
+            <li
+              key={o}
+              className="flex items-center justify-between gap-3 border-b border-border pb-2"
+            >
               <span className="flex items-center gap-2 font-medium">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEV_COLOR[sev] }} />
+                <span
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: SEV_COLOR[sev] }}
+                />
                 {t(`lab.organ.${o}`)}
               </span>
-              <span className="mono text-xs uppercase" style={{ color: SEV_COLOR[sev] }}>
+              <span
+                className="mono text-xs uppercase"
+                style={{ color: SEV_COLOR[sev] }}
+              >
                 {t(`lab.sev.${sev}`)}
               </span>
             </li>

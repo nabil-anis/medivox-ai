@@ -17,7 +17,7 @@
   --card: #ffffff;
   --sidebar: #ffffff;
   --glass: rgb(255 255 255 / 0.72);
-  --glass-strong: rgb(255 255 255 / 0.82);
+  --glass-strong: rgb(255 255 255 / 0.96);
   --glass-border: #e4e4ea;
   --glass-edge: transparent;
   --accent: #7c3aed;
@@ -58,7 +58,7 @@
   --card: #0f0f16;
   --sidebar: #0f0f16;
   --glass: rgb(16 16 24 / 0.7);
-  --glass-strong: rgb(14 14 22 / 0.82);
+  --glass-strong: rgb(14 14 22 / 0.96);
   --glass-border: rgb(255 255 255 / 0.08);
   --accent: #a78bfa;
   --accent-hover: #c4b5fd;
@@ -127,10 +127,9 @@
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
   }
+  /* Fixed bars use a solid tint (no live blur): blurring what scrolls beneath costs frames. */
   .glass-strong {
     background: var(--glass-strong);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
     border: 1px solid var(--glass-border);
     box-shadow: var(--shadow-lg);
   }
@@ -576,13 +575,6 @@ h2 {
 @keyframes pill3d-bob { 0%, 100% { transform: translateY(0) rotateY(0deg); } 50% { transform: translateY(-14px) rotateY(20deg); } }
 
 /* ---------- Energy ---------- */
-.cursor-glow {
-  background: radial-gradient(closest-side, rgb(124 58 237 / 0.1), rgb(236 72 153 / 0.04) 45%, transparent 70%);
-  will-change: transform;
-}
-:root[data-theme="dark"] .cursor-glow {
-  background: radial-gradient(closest-side, rgb(168 85 247 / 0.22), rgb(59 130 246 / 0.1) 45%, transparent 70%);
-}
 /* The home hero: a dark studio stage with a spotlight, a fine grid and a gradient frame. */
 .hero-stage {
   background:

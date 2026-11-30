@@ -70,17 +70,16 @@ function Half({
   transmissive?: boolean;
 }) {
   const material = transmissive ? (
+    // See-through glass without "transmission" (which renders the scene twice per frame).
     <meshPhysicalMaterial
       color={color}
-      roughness={0.08}
+      roughness={0.05}
       metalness={0}
-      transmission={0.92}
-      thickness={0.6}
-      ior={1.45}
+      transparent
+      opacity={0.32}
       clearcoat={1}
-      clearcoatRoughness={0.05}
-      attenuationColor="#e9d5ff"
-      attenuationDistance={2.5}
+      clearcoatRoughness={0.04}
+      depthWrite={false}
     />
   ) : (
     <meshPhysicalMaterial
@@ -279,7 +278,7 @@ export default function StoryScene({
   progress: MotionValue<number>;
   active: boolean;
 }) {
-  const [dpr, setDpr] = useState(1.75);
+  const [dpr, setDpr] = useState(1.25);
   return (
     <Canvas
       dpr={dpr}
@@ -289,7 +288,7 @@ export default function StoryScene({
     >
       <PerformanceMonitor
         onDecline={() => setDpr(1)}
-        onIncline={() => setDpr(2)}
+        onIncline={() => setDpr(1.5)}
       />
       <ambientLight intensity={0.4} />
       <directionalLight position={[4, 5, 6]} intensity={1.8} />

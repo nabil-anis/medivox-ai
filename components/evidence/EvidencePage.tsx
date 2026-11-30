@@ -33,6 +33,11 @@ export function EvidencePage() {
   const [run, setRun] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `run` re-runs the benchmark on demand.
   const b = useMemo(() => runBenchmark(), [run]);
+  const positives = b.rows.filter((r) => r.expected !== "none");
+  const negatives = b.rows.filter((r) => r.expected === "none");
+  const caught = positives.filter((r) => r.got !== "none").length;
+  const quiet = negatives.filter((r) => r.got === "none").length;
+  const exactRight = b.rows.filter((r) => r.got === r.expected).length;
   const max = Math.max(
     ...CLASSES.flatMap((e) => CLASSES.map((g) => b.confusion[e][g])),
   );
@@ -57,6 +62,136 @@ export function EvidencePage() {
           {t("ev.sub", { n: String(REFERENCE.length) })}
         </p>
       </header>
+
+      {/* In simple terms: an exam with an answer sheet. */}
+      <section
+        className="mt-10 overflow-hidden rounded-[32px] border border-white/10 bg-[#0b0b12] p-6 text-white sm:p-10"
+        aria-labelledby="ev-simple"
+        data-testid="ev-simple"
+      >
+        <p className="text-sm font-semibold text-violet-300">
+          {t("ev.simple.kicker")}
+        </p>
+        <h2
+          id="ev-simple"
+          className="display mt-2 text-[2.6rem] sm:text-[3.6rem]"
+        >
+          {t("ev.simple.title")}
+        </h2>
+        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+          {(["ev.simple.s1", "ev.simple.s2", "ev.simple.s3"] as const).map(
+            (k, i) => (
+              <motion.li
+                key={k}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-[#0b0b10]">
+                  {i + 1}
+                </span>
+                <p className="mt-3 leading-relaxed text-white/85">
+                  {t(k, { n: String(REFERENCE.length) })}
+                </p>
+              </motion.li>
+            ),
+          )}
+        </ol>
+        <div className="mt-8">
+          <ul
+            className="grid grid-cols-7 gap-2 sm:grid-cols-14"
+            aria-label={t("ev.simple.score", {
+              right: String(exactRight),
+              n: String(b.rows.length),
+            })}
+          >
+            {b.rows.map((r, i) => {
+              const ok = r.got === r.expected;
+              return (
+                <motion.li
+                  key={i}
+                  title={`${r.items.join(" + ")}: ${r.expected} → ${r.got}`}
+                  initial={{ scale: 0, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    delay: i * 0.025,
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 18,
+                  }}
+                  className={`flex aspect-square items-center justify-center rounded-xl text-sm font-bold ${ok ? "bg-emerald-400/90 text-[#05261b]" : "bg-rose-500 text-white"}`}
+                >
+                  {ok ? "✓" : "✕"}
+                </motion.li>
+              );
+            })}
+          </ul>
+          <p className="mt-4 text-lg font-semibold" data-testid="ev-score">
+            {t("ev.simple.score", {
+              right: String(exactRight),
+              n: String(b.rows.length),
+            })}
+            <span className="ms-3 text-sm font-normal text-white/60">
+              <span className="me-1 inline-block h-2.5 w-2.5 rounded-sm bg-emerald-400 align-middle" />
+              {t("ev.simple.right")} ·{" "}
+              <span className="mx-1 inline-block h-2.5 w-2.5 rounded-sm bg-rose-500 align-middle" />
+              {t("ev.simple.wrong")}
+            </span>
+          </p>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+          {[
+            [
+              "ev.simple.r1",
+              "ev.simple.r1t",
+              caught,
+              positives.length,
+              "#a78bfa",
+            ],
+            [
+              "ev.simple.r2",
+              "ev.simple.r2t",
+              quiet,
+              negatives.length,
+              "#34d399",
+            ],
+            [
+              "ev.simple.r3",
+              "ev.simple.r3t",
+              exactRight,
+              b.rows.length,
+              "#fb923c",
+            ],
+          ].map(([k, tk, a, n, c]) => (
+            <li
+              key={k as string}
+              className="rounded-2xl p-5"
+              style={{
+                background: `color-mix(in srgb, ${c} 14%, transparent)`,
+                boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${c} 40%, transparent)`,
+              }}
+            >
+              <p className="font-serif text-4xl" dir="ltr">
+                {a as number}/{n as number}
+              </p>
+              <p className="mt-2 font-semibold">
+                {t(k as MessageKey, { a: String(a), b: String(n) })}
+              </p>
+              <p className="mt-1 text-sm text-white/65">
+                {t(tk as MessageKey)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 max-w-3xl leading-relaxed text-white/75">
+          {t("ev.simple.why")}
+        </p>
+      </section>
+
+      <h2 className="mt-16 font-serif text-[1.9rem]">{t("ev.tech")}</h2>
 
       <section
         className="glass mt-10 rounded-[32px] p-6 lg:p-8"

@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { EasterEggs } from "./fx/EasterEggs";
-import { CursorGlow, SmoothScroll } from "./fx/Motion";
 import { PortalProvider } from "./fx/PortalTransition";
 import { AboutSheet, CommandPalette, Dock, TabBar } from "./nav/Navigation";
 import { OfflineBanner } from "./OnlineProvider";
@@ -123,8 +122,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <PortalProvider>
-      <SmoothScroll />
-      <CursorGlow />
       <EasterEggs />
       <div className="relative z-[1] flex min-h-dvh flex-col overflow-x-clip">
         <a

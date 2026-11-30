@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { RULE_COUNT } from "@/lib/pharm/engine";
 import { SUBSTANCES } from "@/lib/pharm/kb";
 import { Reveal, Tilt } from "../fx/Tilt";
+import { CaseStudy } from "./CaseStudy";
 
 type Node = { title: MessageKey; text: MessageKey; tag: string };
 
@@ -65,8 +66,15 @@ export function ArchitecturePage() {
         </p>
       </header>
 
+      <CaseStudy />
+
+      <div className="mt-28 max-w-3xl">
+        <p className="eyebrow">{t("cs.hood")}</p>
+        <p className="mt-2 text-lg text-muted">{t("cs.hoodSub")}</p>
+      </div>
+
       <div
-        className="relative mt-12 grid gap-6 lg:grid-cols-3"
+        className="relative mt-10 grid gap-6 lg:grid-cols-3"
         data-testid="architecture"
       >
         {LAYERS.map((layer, li) => (

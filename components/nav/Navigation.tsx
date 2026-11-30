@@ -218,7 +218,7 @@ export function Dock({ onSearch }: { onSearch: () => void }) {
       {...focusProps}
     >
       <div
-        className="flex items-end gap-2 rounded-[22px] border border-white/10 bg-[rgb(14_14_22/0.72)] px-2 pb-2 pt-2 shadow-[0_24px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur-2xl"
+        className="flex items-end gap-2 rounded-[22px] border border-white/10 bg-[rgb(14_14_22/0.95)] px-2 pb-2 pt-2 shadow-[0_24px_50px_-20px_rgb(0_0_0/0.8)]"
         onMouseMove={(e) => mouseX.set(e.clientX)}
         onMouseLeave={() => mouseX.set(Infinity)}
       >
@@ -268,7 +268,7 @@ export function TabBar({ onMore }: { onMore: () => void }) {
       transition={{ type: "spring", stiffness: 320, damping: 30 }}
       {...focusProps}
     >
-      <div className="grid grid-cols-5 rounded-[24px] border border-white/10 bg-[rgb(14_14_22/0.78)] p-1 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.8)] backdrop-blur-2xl">
+      <div className="grid grid-cols-5 rounded-[24px] border border-white/10 bg-[rgb(14_14_22/0.95)] p-1 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.8)]">
         {tabs.map((d) => {
           const active = isActive(pathname, d.href);
           return (
