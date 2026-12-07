@@ -14,9 +14,27 @@ const arabicSans = Noto_Sans_Arabic({ variable: "--font-arabic-sans", subsets: [
 const naskh = Noto_Naskh_Arabic({ variable: "--font-naskh", subsets: ["arabic"], weight: ["400", "600"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "MediVox AI", template: "%s · MediVox AI" },
-  description: "Private, bilingual (English/Urdu) health screening: medicine interaction checks from official labels and on-device voice screening. Educational tool, not medical advice.",
+  metadataBase: new URL("https://medivox-ai-nine.vercel.app"),
+  title: { default: "MediVox AI · Pharmacist in your pocket", template: "%s · MediVox AI" },
+  description:
+    "Ask about your medicines in Urdu or English, out loud, and get a straight answer in seconds. Interaction checks from official FDA labels, 21 on-device safety rules and 3D anatomy. Educational tool, not medical advice.",
   applicationName: "MediVox AI",
+  // Link previews (WhatsApp, iMessage, LinkedIn, X). The image comes from app/opengraph-image.jpg.
+  openGraph: {
+    type: "website",
+    siteName: "MediVox AI",
+    url: "/",
+    locale: "en_PK",
+    title: "MediVox AI · Pharmacist in your pocket",
+    description:
+      "Ask about your medicines in Urdu or English, out loud. A straight answer in seconds, grounded in official drug labels.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MediVox AI · Pharmacist in your pocket",
+    description:
+      "Ask about your medicines in Urdu or English, out loud. A straight answer in seconds, grounded in official drug labels.",
+  },
   appleWebApp: { capable: true, title: "MediVox", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },

@@ -1,25 +1,70 @@
-# MediVox AI
+<p align="center">
+  <img src="docs/og.jpg" alt="MediVox AI: pharmacist in your pocket" width="100%">
+</p>
 
-**A private, bilingual (English / اردو) health screening web app.**
-Software Engineering course project. Team: Muhammad Nabeel (F23CSC009), Muhammad Imran (S24CSC013).
+<h1 align="center">MediVox AI</h1>
 
-> **Educational tool. Not medical advice. Always consult a doctor or pharmacist.**
-> MediVox does not diagnose any disease and never tells anyone to start, stop or change a medicine.
+<p align="center">
+  <b>A pharmacist in your pocket. Built for Pakistan.</b><br>
+  Ask about your medicines in Urdu or English, out loud, and get a straight answer in seconds.
+</p>
+
+<p align="center">
+  <a href="https://medivox-ai-nine.vercel.app"><b>Try it live →</b></a>
+  &nbsp;·&nbsp; English / اردو &nbsp;·&nbsp; Works on any phone or laptop &nbsp;·&nbsp; Installable, works offline
+</p>
+
+> **Educational screening tool, not medical advice.** MediVox never diagnoses, never says a combination is “safe”, and never tells anyone to stop a prescribed medicine. In an emergency it shows **Rescue 1122**.
+
+---
+
+## Why
+
+Many families in Pakistan take several medicines at once, plus home remedies like karela juice. Leaflets are in English and medical jargon, and pharmacists have queues. A patient on **warfarin** who buys **Brufen** for knee pain can end up with serious stomach bleeding, and nobody tells them. MediVox answers that question in the language people actually speak.
 
 ## What it does
 
-| Module | What happens | Where it runs |
+| | Tool | What you get |
 |---|---|---|
-| **Medicine Interaction Checker** | Type or photograph 2–6 medicines → confirm generic ingredients → official US drug labels (openFDA) are fetched → Gemini compares every pair using **only that label text** → Mild / Moderate / Severe with a plain reason, food and supplement notes, and the source of every claim. | Server (Gemini + openFDA) |
-| **Vocal Biomarker Screening** | A 10-second sustained "aaah" → pitch steadiness, jitter, shimmer, harmonics-to-noise ratio and spectrum computed **on the device** → only the numbers go to Gemini for a plain-language explanation. Audio is never uploaded. | Browser (Web Audio + Web Worker) |
+| 🎙️ | **Noor, the voice pharmacist** | Talk in Urdu or English in real time (Gemini Live). A direct verdict and one reason, in natural Pakistani Urdu, in about a second. You can interrupt her. |
+| 💊 | **Medicine Checker** | Type, say or photograph medicines. Brand names become ingredients, every pair is graded **Mild / Moderate / Severe**, and claims quote the **official FDA label**, verified word for word on the server. |
+| 🧪 | **Interaction Lab** | Our own pharmacology engine on the phone: **21 rules over 98 medicines, foods and herbs in ~0.3 ms**. Plain-language results first, organs at risk on a **3D anatomy model**, and a dose clock with **Ramadan mode** (Sehri/Iftar). |
+| 📈 | **Voice Monitoring** | A 10-second “aaah”: pitch, jitter, shimmer and harmonics measured **on the device** and tracked over time. Audio never leaves the phone. |
 
-| **Noor, voice assistant** | Speak or type about two or more medicines in Urdu, Roman Urdu, mixed Urdu-English, English, Arabic or another language → Gemini understands the request → the same openFDA-grounded check runs → Noor answers aloud in the language you ask for, remembers the conversation, asks follow-ups only when needed, compares alternatives and escalates emergencies (Rescue 1122). See [docs/AGENT.md](docs/AGENT.md). | Server (Gemini + openFDA) |
+Plus family profiles, a pharmacist report (PDF and share card), offline mode, light and dark themes, a guided tour and a visual “How it works” case study.
 
-Plus: English/Urdu with full right-to-left layout · family profiles · pharmacist summary card (image, shared via WhatsApp/Web Share or downloaded) · read-aloud in English and Urdu · voice trend alerts · offline mode with queued requests · installable PWA · JSON export/import, PDF report, optional encryption, one-tap delete · demo mode and guided tour · interactive 3D "How It Works" · light and dark themes.
+## How we know it works
 
-## Quick start
+- **42-case benchmark** against standard references (BNF, Stockley’s, CredibleMeds, FDA): **97% of dangerous pairs caught**, 88% specificity, Cohen’s **κ = 0.85**. It re-runs live in the browser on the Evidence page.
+- **172 automated tests**: 128 unit tests (Vitest) and 44 end-to-end tests on desktop and mobile (Playwright).
+- **Continuous deployment**: every push is linted, type-checked, tested and deployed on Vercel.
 
-Requirements: Node.js 20.9+ (tested on 22), a Gemini API key from https://aistudio.google.com/apikey.
+## Privacy and safety, enforced in code
+
+- Profiles, history and the engine stay **on the device** (optional AES-GCM encryption). No accounts, no server database.
+- The Gemini key lives **only on the server**; the browser gets single-use, short-lived tokens for live voice.
+- Every request and every AI answer is validated with **zod**; label quotes are checked against the label text; per-request **CSP nonce**, HSTS and rate limiting.
+- Anything uncertain is shown as **“insufficient data”**, never a guess. Emergency words in any transcript trigger the 1122 alert.
+
+## Built with
+
+Next.js 16 · React 19 · TypeScript · Tailwind CSS · three.js / React Three Fiber · Google Gemini (Live + Flash) · openFDA · zod · Upstash · Vitest · Playwright · Vercel
+
+## How it fits together
+
+```
+Phone / browser                     Vercel (Next.js server)            External services
+├─ Interface (EN/UR, RTL, 3D)  ───► ├─ proxy.ts (CSP, HSTS)            ├─ Gemini Live (voice)
+├─ Pharmacology engine              ├─ /api/live-token ──────────────► ├─ Gemini Flash
+├─ Voice processing                 ├─ /api/check ───────────────────► ├─ openFDA labels
+├─ Encrypted local store            ├─ /api/identify, /explain-voice   └─ Upstash (rate limits)
+└─ Service worker (offline)         └─ rate limiting + validation
+        └──────── live audio over WebSocket, single-use token ────────► Gemini Live
+```
+
+## Run it locally
+
+Requirements: Node.js 20.9+ and a Gemini API key from https://aistudio.google.com/apikey.
 
 ```bash
 npm install
@@ -27,68 +72,56 @@ npm install
 ```bash
 cp .env.example .env.local
 ```
-Add `GEMINI_API_KEY`. `GEMINI_MODEL` is optional (default `gemini-2.5-flash`; `gemini-2.5-flash-lite` is cheaper). Open `/api/health?probe=1` to see which model answers. Noor uses Gemini Live (`GEMINI_LIVE_MODEL`, default `gemini-3.1-flash-live-preview`) for real-time voice; see docs/AGENT.md. Then:
+Add `GEMINI_API_KEY` to `.env.local` (everything else is optional), then:
 ```bash
 npm run dev
 ```
-Open http://localhost:3000 in Chrome or Edge. The microphone needs `localhost` or HTTPS.
-
-Without a key the app still runs: voice measurements, history, profiles, trends, demo mode and the 3D explainer work; AI features show a clear "not set up yet" message when used.
-
-Deploying to Vercel: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-## Checks
+Open http://localhost:3000. Without a key the app still runs; AI features say they are not set up yet. Deploying: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 | Command | What it does |
 |---|---|
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript (strict) |
-| `npm test` | 100 Vitest unit tests: signal processing, synonyms, quote checks, schemas, safety rules (English, Urdu, Roman Urdu), store, encryption, trends, pronunciation, i18n completeness, CSP, Noor live prompt and tool |
-| `npm run build` | Production build |
-| `npm run check:bundle` | Confirms the Gemini key (and code reading it) is not in the browser bundle |
-| `npm run test:e2e` | 45 Playwright tests against the production build, with Gemini and openFDA replaced by a local mock server (`tests/e2e/mock-server.mjs`) and a synthetic microphone |
-| `npm run verify` | All of the above |
-
-GitHub Actions runs the same steps on every push and pull request (`.github/workflows/ci.yml`).
+| `npm run verify` | Everything below, in order |
+| `npm run lint` · `npm run typecheck` | ESLint · strict TypeScript |
+| `npm test` | 128 unit tests |
+| `npm run build` · `npm run check:bundle` | Production build · proves the API key is not in the browser bundle |
+| `npm run test:e2e` | 44 browser tests against a mock AI server |
 
 ## Project structure
 
 ```
-app/                      pages (/, /medicines, /voice, /how-it-works, /profiles, /settings, /privacy, /report, /offline)
-  api/                    check, identify, explain-voice, share-card, health, live-token, labels
-components/               home, noor, medicines, voice, share, profiles, settings, three, tour, ui
-lib/
-  audio/                  recorder, YIN pitch, cycles, jitter, shimmer, HNR, FFT, quality, analysis worker
-  gemini/                 client (timeout, one retry, zod-validated JSON), prompts, schemas
-  openfda/                client, synonyms, offline brand list, quote verification
-  store/                  local data: schema, pure operations, Web Crypto encryption
-  i18n/                   English and Urdu dictionaries
-  medicines.ts voice.ts identify.ts shareCard.ts safety.ts trends.ts pronunciation.ts speech.ts
-proxy.ts                  per-request nonce Content Security Policy
-public/sw.js              service worker (offline app shell)
+app/                pages (/, /assistant, /medicines, /lab, /evidence, /voice, /how-it-works, …) and api/
+components/         home, noor, medicines, lab, evidence, architecture, nav, voice, ui
+lib/pharm/          knowledge base, rule engine, dose schedule, benchmark
+lib/live/           Noor’s real-time voice session
+lib/audio/          on-device voice features
+lib/gemini/ openfda/ store/ i18n/
+scripts/            anatomy model builder, bundle key check
+docs/               SRS, design, threat model, test plan, user stories, deployment
 tests/unit, tests/e2e
-docs/                     SRS, design diagrams, threat model, test plan, user stories, deployment guide, specs
 ```
 
-## How safety and privacy are enforced (in code, not only in prompts)
+## Software engineering
 
-- **Medicines**: Gemini sees only openFDA label text. The server checks that every evidence quote appears word for word in the fetched label; otherwise the pair becomes "not enough data". Missing labels are never filled from AI memory. "Safe" (and the Urdu محفوظ) is never shown; "none found" always reads *"No interaction found in the labels checked. This does not mean there is none."* Every result advises a doctor or pharmacist. Severe results are firm but supportive.
-- **Voice screening**: computed on the device; the API schema rejects any audio field. (The Noor assistant is different: with a consent note, its voice clips go to Gemini to understand speech, and are never stored or logged.) The server replaces any number Gemini writes with the measured value, uses the app's own quality rating, and removes sentences naming a disease (English and Urdu).
-- **Chat**: emergency messages (chest pain, breathing trouble, overdose, in English or Urdu) get emergency advice and Rescue 1122 first.
-- **Security**: key only in server environment variables; strict nonce-based CSP, HSTS and other headers; zod on every input and output; image type checked by magic bytes and size-limited; Upstash rate limiting (in-memory fallback); user and label text passed as data; no trackers. See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
-- **Data**: everything is stored only in the browser (localStorage), optionally encrypted with AES-GCM (PBKDF2 passphrase), exportable and deletable.
+Built with **Agile Scrum** over six two-week sprints with evolutionary prototyping: user stories with acceptance criteria on a Trello board, an IEEE-style SRS, use case, class, activity, sequence, state and ERD models, and a Definition of Done enforced by `npm run verify`. See [docs/SRS.md](docs/SRS.md), [docs/DESIGN.md](docs/DESIGN.md) and [docs/USER-STORIES.md](docs/USER-STORIES.md).
 
-## Limitations (please read)
+## Limitations
 
-- **The voice features are not clinically validated.** They change with the microphone, room, distance and browser. Reference values (jitter ≈ 1.04 %, shimmer ≈ 3.81 %, MDVP as cited in Praat) are rough guides only. Our algorithms are simplified versions of Praat's and were validated on synthetic signals, not patients.
-- **The app does not detect or diagnose any disease.** Trend alerts only compare a person with their own earlier readings.
-- **openFDA labels are not a complete interaction database.** They are US labels, can be outdated, often describe interactions by drug class, and are shortened to fit the AI request. "No interaction found" does not mean harmless. Severity is an AI estimate.
-- Ingredients come from Gemini (or an on-device guess offline) and must be confirmed by the user; many Pakistani brand names will not be recognised.
-- Urdu text was written by the team with AI help and should be reviewed by a native speaker; Urdu read-aloud depends on an Urdu voice being installed on the device.
-- PDF export uses the browser's print dialog ("Save as PDF"), which keeps Urdu text shaping correct.
-- Noor's speech understanding was tested with a mock Gemini, not with many real speakers; spoken Urdu/Arabic replies need an installed device voice or `GEMINI_TTS_MODEL`. Noor compares alternatives by label interactions only; it has no price or stock data.
-- Lighthouse scores depend on the device and network; see the test plan for the scores we measured.
+- An educational tool: the knowledge base still needs review by a licensed pharmacist before any clinical use.
+- openFDA labels are US labels and not a complete interaction database; many Pakistani brand names are not yet recognised.
+- Voice measurements change with the microphone and room and are not clinically validated; the app never names a disease.
+- Noor needs an internet connection; the engine, Lab, history and profiles work offline.
+
+## Team
+
+Software Engineering project, Salim Habib University, Karachi (Fall 2026).
+
+- **Muhammad Nabeel** (F23CSC009): Product Owner, interface, Noor, 3D, deployment
+- **Muhammad Imran** (S24CSC013): Scrum Master, pharmacology engine, testing, Urdu
+
+Built with help from Claude (Anthropic) as an AI pair programmer; every change was reviewed and tested by the team.
 
 ## Credits
-- Anatomy model: BodyParts3D © The Database Center for Life Science (CC BY 4.0), modified by open-anatomy-3d (CC BY 4.0); reduced for the web with `scripts/build-anatomy.mjs`. See `public/models/ATTRIBUTION.md`.
+
+- Hero heart: [“Realistic Human Heart”](https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089) by neshallads on Sketchfab, shown through Sketchfab’s embed player.
+- Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0), modified by open-anatomy-3d (CC BY 4.0). See `public/models/ATTRIBUTION.md`.
 - Drug labels: openFDA. AI: Google Gemini.
