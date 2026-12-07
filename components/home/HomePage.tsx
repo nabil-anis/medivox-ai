@@ -23,6 +23,7 @@ import { FlaskIcon, MicIcon, PillIcon, SparkIcon } from "../ui/icons";
 import { TrendAlertNote } from "../voice/TrendPanel";
 
 const HeartScene = dynamic(() => import("./HeartScene"), { ssr: false });
+import { SketchfabCredit, SketchfabHeart } from "./SketchfabHeart";
 
 /** Frosted glass readouts around the heart; each arrives with its part of the story. */
 const CARDS: {
@@ -306,8 +307,12 @@ function Story() {
   const bar = useTransform(progress, [0, 1], ["0%", "100%"]);
   const hint = useTransform(progress, [0, 0.06], [1, 0]);
   const [webgl, setWebgl] = useState(false);
+  const [online, setOnline] = useState(true);
   useEffect(() => {
-    const id = setTimeout(() => setWebgl(true), 250);
+    const id = setTimeout(() => {
+      setOnline(navigator.onLine);
+      setWebgl(true);
+    }, 250);
     return () => clearTimeout(id);
   }, []);
 
@@ -331,9 +336,15 @@ function Story() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
             >
-              <HeartScene progress={progress} active={onScreen} />
+              {/* Sketchfab's player needs the internet; offline, our own 3D heart stands in. */}
+              {online ? (
+                <SketchfabHeart progress={progress} />
+              ) : (
+                <HeartScene progress={progress} active={onScreen} />
+              )}
             </motion.div>
           )}
+          {online && <SketchfabCredit />}
           {!reduced && <Ruler progress={progress} />}
           <div
             className="pointer-events-none absolute inset-0 z-[5]"

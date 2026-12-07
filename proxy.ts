@@ -32,6 +32,8 @@ export function buildCsp(nonce: string, isDev: boolean): string {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    // The hero heart is Sketchfab's embed player.
+    "frame-src https://sketchfab.com",
     "frame-ancestors 'none'",
     ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");

@@ -626,6 +626,7 @@ export const en = {
   "hero.c.rules": "Safety rules",
   "hero.c.subs": "Medicines & foods known",
   "hero.c.caught": "Risks caught in testing",
+  "hero.heartCredit": "3D heart:",
   "home.intro": "Check your medicines against official labels, or screen your voice on this device. I explain things simply. I am not a doctor.",
   "home.talkToNoor": "Talk to Noor in Urdu, English or Arabic",
   "home.card.medicines": "Check medicines",
