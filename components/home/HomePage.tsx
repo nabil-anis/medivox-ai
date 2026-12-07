@@ -328,21 +328,21 @@ function Story() {
       >
         <div className="hero-stage absolute inset-x-2 bottom-2 top-[4.6rem] overflow-hidden rounded-[36px] sm:inset-x-4 sm:top-[5.5rem]">
           <span className="hero-frame" aria-hidden="true" />
-          {webgl && (
-            <motion.div
-              className="absolute inset-0"
-              aria-hidden="true"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              {/* Sketchfab's player needs the internet; offline, our own 3D heart stands in. */}
-              {online ? (
-                <SketchfabHeart progress={progress} />
-              ) : (
+          {/* Sketchfab's player needs the internet and loads itself when idle; offline, our own 3D heart stands in. */}
+          {online ? (
+            <SketchfabHeart visible={onScreen} />
+          ) : (
+            webgl && (
+              <motion.div
+                className="absolute inset-0"
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
+              >
                 <HeartScene progress={progress} active={onScreen} />
-              )}
-            </motion.div>
+              </motion.div>
+            )
           )}
           {online && <SketchfabCredit />}
           {!reduced && <Ruler progress={progress} />}
